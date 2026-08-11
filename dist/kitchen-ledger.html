@@ -1,0 +1,3111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kitchen Ledger — Weekly Menu &amp; Grocery Planner</title>
+  <meta name="description" content="Plan the week's meals, keep one grocery list, track what's in the kitchen, and see what you can cook from it.">
+<style>
+/* =============================================================================
+   Kitchen Ledger — STYLES
+
+   Contents
+     1.  Tokens — palette, per-tab hues, type, elevation
+     2.  Base & typography
+     3.  Shell — masthead, radio, top tab bar, sheet
+     4.  Controls — buttons, fields, chips, tick, empty
+     5.  Pictures
+     6.  Tab 1 — weekly plan
+     7.  Tabs 2 & 3 — grocery and kitchen lists
+     8.  Tab 4 — cook it tonight
+     9.  Tab 5 — recipe book (incl. edit mode)
+     10. Tab 6 — healthy eating
+     11. Toast, responsive, print
+
+   Colour comes from tokens only. Each tab sets --hue / --hue-soft on the
+   sheet, and every component reads those — so one line in section 1 restyles
+   a whole tab.
+============================================================================= */
+
+/* -----------------------------------------------------------------------------
+   1. TOKENS
+-----------------------------------------------------------------------------*/
+:root {
+  /* The six identity colours. */
+  --blue:   #2F6BF0;  --blue-soft:   #E5EDFF;
+  --yellow: #E29500;  --yellow-soft: #FFF2D6;
+  --pink:   #E0357C;  --pink-soft:   #FFE4EF;
+  --green:  #14975A;  --green-soft:  #DCF7E8;
+  --purple: #7B45D8;  --purple-soft: #EDE4FF;
+  --teal:   #0E8F97;  --teal-soft:   #D6F3F5;
+
+  /* Surfaces and ink. */
+  --bg:        #F4F6FB;
+  --card:      #FFFFFF;
+  --card-2:    #F7F9FD;
+  --ink:       #131722;
+  --ink-2:     #566179;
+  --ink-3:     #8B95AC;
+  --line:      #E1E6F0;
+  --line-soft: #EDF0F7;
+
+  /* State. Deliberately separate from the identity hues above. */
+  --ok:    #14975A;  --ok-soft:   #DCF7E8;
+  --warn:  #C77700;  --warn-soft: #FFF0D4;
+  --bad:   #D93F3F;  --bad-soft:  #FDE6E6;
+
+  --shadow-1: 0 1px 2px rgba(19,23,34,.06), 0 1px 3px rgba(19,23,34,.04);
+  --shadow-2: 0 2px 4px rgba(19,23,34,.05), 0 10px 24px -12px rgba(19,23,34,.18);
+  --shadow-3: 0 8px 32px -12px rgba(19,23,34,.28);
+
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Avenir Next", "Segoe UI Variable Display", "Trebuchet MS", var(--font);
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  --r:    10px;   /* cards        */
+  --r-sm: 7px;    /* controls     */
+  --r-pill: 999px;
+
+  /* Overridden per tab in section 3. */
+  --hue: var(--blue);
+  --hue-soft: var(--blue-soft);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --blue:#7FA6FF; --blue-soft:#17244A; --yellow:#F2B63C; --yellow-soft:#382B10;
+    --pink:#FF7FB0; --pink-soft:#3D1830; --green:#4FD08D; --green-soft:#0F2E22;
+    --purple:#B490FF; --purple-soft:#2A1E4A; --teal:#4FCBD4; --teal-soft:#0D3034;
+    --bg:#0E1017; --card:#171A24; --card-2:#1D212D;
+    --ink:#EEF1F8; --ink-2:#A3ADC2; --ink-3:#6F7A91;
+    --line:#272C3A; --line-soft:#202533;
+    --ok:#4FD08D; --ok-soft:#0F2E22; --warn:#E8B45C; --warn-soft:#33280F; --bad:#F27A7A; --bad-soft:#3A1B1B;
+    --shadow-1:0 1px 2px rgba(0,0,0,.5); --shadow-2:0 2px 4px rgba(0,0,0,.4),0 10px 24px -12px rgba(0,0,0,.7);
+    --shadow-3:0 8px 32px -12px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"] {
+  --blue:#7FA6FF; --blue-soft:#17244A; --yellow:#F2B63C; --yellow-soft:#382B10;
+  --pink:#FF7FB0; --pink-soft:#3D1830; --green:#4FD08D; --green-soft:#0F2E22;
+  --purple:#B490FF; --purple-soft:#2A1E4A; --teal:#4FCBD4; --teal-soft:#0D3034;
+  --bg:#0E1017; --card:#171A24; --card-2:#1D212D;
+  --ink:#EEF1F8; --ink-2:#A3ADC2; --ink-3:#6F7A91;
+  --line:#272C3A; --line-soft:#202533;
+  --ok:#4FD08D; --ok-soft:#0F2E22; --warn:#E8B45C; --warn-soft:#33280F; --bad:#F27A7A; --bad-soft:#3A1B1B;
+  --shadow-1:0 1px 2px rgba(0,0,0,.5); --shadow-2:0 2px 4px rgba(0,0,0,.4),0 10px 24px -12px rgba(0,0,0,.7);
+  --shadow-3:0 8px 32px -12px rgba(0,0,0,.8);
+}
+:root[data-theme="light"] {
+  --blue:#2F6BF0; --blue-soft:#E5EDFF; --yellow:#E29500; --yellow-soft:#FFF2D6;
+  --pink:#E0357C; --pink-soft:#FFE4EF; --green:#14975A; --green-soft:#DCF7E8;
+  --purple:#7B45D8; --purple-soft:#EDE4FF; --teal:#0E8F97; --teal-soft:#D6F3F5;
+  --bg:#F4F6FB; --card:#FFFFFF; --card-2:#F7F9FD;
+  --ink:#131722; --ink-2:#566179; --ink-3:#8B95AC;
+  --line:#E1E6F0; --line-soft:#EDF0F7;
+  --ok:#14975A; --ok-soft:#DCF7E8; --warn:#C77700; --warn-soft:#FFF0D4; --bad:#D93F3F; --bad-soft:#FDE6E6;
+  --shadow-1:0 1px 2px rgba(19,23,34,.06),0 1px 3px rgba(19,23,34,.04);
+  --shadow-2:0 2px 4px rgba(19,23,34,.05),0 10px 24px -12px rgba(19,23,34,.18);
+  --shadow-3:0 8px 32px -12px rgba(19,23,34,.28);
+}
+
+/* Utility classes so any element can borrow a named colour. */
+.c-blue{--hue:var(--blue);--hue-soft:var(--blue-soft)}
+.c-yellow{--hue:var(--yellow);--hue-soft:var(--yellow-soft)}
+.c-pink{--hue:var(--pink);--hue-soft:var(--pink-soft)}
+.c-green{--hue:var(--green);--hue-soft:var(--green-soft)}
+.c-purple{--hue:var(--purple);--hue-soft:var(--purple-soft)}
+.c-teal{--hue:var(--teal);--hue-soft:var(--teal-soft)}
+
+
+/* -----------------------------------------------------------------------------
+   2. BASE
+-----------------------------------------------------------------------------*/
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,h2,h3,h4,h5 { font-family: var(--font-display); font-weight: 700; margin: 0; letter-spacing: -.015em; text-wrap: balance; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--hue); outline-offset: 2px; border-radius: 4px; }
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+
+.shell { max-width: 1240px; margin: 0 auto; padding: 0 22px 90px; }
+
+
+/* -----------------------------------------------------------------------------
+   3. SHELL
+-----------------------------------------------------------------------------*/
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding: 26px 0 18px; }
+
+.brand { display: flex; align-items: center; gap: 13px; }
+.brand-mark {
+  width: 44px; height: 44px; border-radius: 12px; flex: none;
+  display: grid; place-items: center;
+  background: linear-gradient(140deg, var(--blue), var(--purple) 55%, var(--pink));
+  box-shadow: var(--shadow-2);
+}
+.brand-mark svg { width: 24px; height: 24px; stroke: #fff; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.brand h1 { font-size: 23px; line-height: 1.1; }
+.brand .tagline { font-size: 12.5px; color: var(--ink-2); }
+
+.masthead-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.week-stamp {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 11.5px;
+  color: var(--ink-2); background: var(--card); border: 1px solid var(--line);
+  padding: 7px 11px; border-radius: var(--r-sm); box-shadow: var(--shadow-1);
+}
+
+/* --- kitchen radio ---------------------------------------------------------*/
+.radio {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r-pill); padding: 5px 6px 5px 5px;
+  box-shadow: var(--shadow-1);
+}
+.radio-play {
+  width: 30px; height: 30px; border-radius: 50%; border: none; flex: none;
+  background: linear-gradient(140deg, var(--pink), var(--purple));
+  color: #fff; cursor: pointer; display: grid; place-items: center;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.radio-play:hover { transform: scale(1.06); box-shadow: 0 0 0 4px var(--purple-soft); }
+.radio-play svg { width: 13px; height: 13px; fill: currentColor; }
+.radio-label { font-size: 12px; font-weight: 600; color: var(--ink-2); max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.radio-more { border: none; background: none; cursor: pointer; color: var(--ink-3); padding: 4px 7px; border-radius: var(--r-pill); font-size: 12px; }
+.radio-more:hover { background: var(--card-2); color: var(--ink); }
+.radio.is-playing .radio-label { color: var(--purple); }
+
+.radio-panel {
+  position: fixed; right: 20px; bottom: 20px; z-index: 70;
+  width: min(340px, calc(100vw - 40px));
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r); box-shadow: var(--shadow-3);
+  padding: 16px; display: none;
+}
+.radio-panel.open { display: block; animation: pop .18s ease both; }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.radio-panel h4 { font-size: 14px; margin-bottom: 2px; }
+.mood { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; padding: 9px 10px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--card); cursor: pointer; margin-top: 7px; transition: all .15s ease; }
+.mood:hover { border-color: var(--hue); }
+.mood[aria-pressed="true"] { background: var(--hue-soft); border-color: var(--hue); }
+.mood-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--hue); flex: none; margin-top: 5px; }
+.mood b { display: block; font-size: 13px; }
+.mood span { display: block; font-size: 11.5px; color: var(--ink-2); line-height: 1.35; }
+.vol { width: 100%; accent-color: var(--purple); margin-top: 4px; }
+.track-list { max-height: 132px; overflow-y: auto; margin-top: 6px; }
+.track {
+  display: flex; gap: 8px; align-items: center; width: 100%; text-align: left;
+  border: none; background: none; cursor: pointer; padding: 5px 7px; border-radius: 6px;
+  font-size: 12.5px; color: var(--ink-2);
+}
+.track:hover { background: var(--card-2); color: var(--ink); }
+.track[aria-current="true"] { background: var(--purple-soft); color: var(--purple); font-weight: 600; }
+
+/* --- top tab bar -----------------------------------------------------------*/
+.tabbar {
+  display: flex; gap: 6px; overflow-x: auto; padding: 5px;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r-pill); box-shadow: var(--shadow-1);
+  scrollbar-width: none;
+}
+.tabbar::-webkit-scrollbar { display: none; }
+
+.tab {
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  border: none; background: none; cursor: pointer;
+  padding: 9px 15px; border-radius: var(--r-pill);
+  font-size: 13.5px; font-weight: 600; color: var(--ink-2);
+  transition: background .16s ease, color .16s ease;
+}
+.tab svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.tab:hover { background: var(--hue-soft); color: var(--hue); }
+.tab[aria-selected="true"] { background: var(--hue); color: #fff; box-shadow: var(--shadow-1); }
+.tab .count {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 10.5px;
+  background: var(--hue-soft); color: var(--hue); border-radius: var(--r-pill); padding: 1px 7px; font-weight: 700;
+}
+.tab[aria-selected="true"] .count { background: rgba(255,255,255,.25); color: #fff; }
+
+/* --- the sheet -------------------------------------------------------------*/
+.sheet { margin-top: 16px; }
+
+.panel { animation: rise .22s ease both; }
+.panel[hidden] { display: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .panel { animation: none; } *,*::before,*::after { transition: none !important; animation: none !important; } }
+
+.panel-head {
+  display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 18px 20px; box-shadow: var(--shadow-1); margin-bottom: 16px;
+  border-top: 3px solid var(--hue);
+}
+.panel-head h2 { font-size: 21px; }
+.panel-head p { color: var(--ink-2); font-size: 13.5px; margin: 5px 0 0; max-width: 74ch; }
+.panel-head .eyebrow { color: var(--hue); }
+
+.section-rule { display: flex; align-items: center; gap: 11px; margin: 26px 0 12px; flex-wrap: wrap; }
+.section-rule::after { content: ""; flex: 1; height: 1px; background: var(--line); min-width: 20px; }
+.section-rule h3 { font-size: 15.5px; }
+
+.card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r); box-shadow: var(--shadow-1);
+}
+.pad { padding: 16px 18px; }
+
+
+/* -----------------------------------------------------------------------------
+   4. CONTROLS
+-----------------------------------------------------------------------------*/
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+  padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+  white-space: nowrap; transition: all .15s ease; box-shadow: var(--shadow-1);
+}
+.btn:hover { border-color: var(--hue); color: var(--hue); }
+.btn-primary { background: var(--hue); border-color: var(--hue); color: #fff; }
+.btn-primary:hover { filter: brightness(1.08); color: #fff; }
+.btn-quiet { box-shadow: none; border-color: transparent; background: transparent; color: var(--ink-2); }
+.btn-quiet:hover { background: var(--card-2); color: var(--ink); border-color: transparent; }
+.btn-sm { font-size: 12px; padding: 5px 10px; }
+.btn-danger:hover { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
+
+.field {
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+  padding: 9px 12px; font-size: 14px; width: 100%;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.field::placeholder { color: var(--ink-3); }
+.field:focus { border-color: var(--hue); box-shadow: 0 0 0 3px var(--hue-soft); outline: none; }
+select.field { cursor: pointer; }
+textarea.field { resize: vertical; }
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.tick {
+  appearance: none; -webkit-appearance: none;
+  width: 19px; height: 19px; flex: none;
+  border: 2px solid var(--ink-3); border-radius: 6px;
+  cursor: pointer; position: relative; transition: all .15s ease;
+}
+.tick:hover { border-color: var(--ok); }
+.tick:checked { background: var(--ok); border-color: var(--ok); }
+.tick:checked::after {
+  content: ""; position: absolute; left: 5px; top: 1px;
+  width: 5px; height: 10px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(43deg);
+}
+
+.x-btn {
+  border: none; background: none; cursor: pointer; color: var(--ink-3);
+  font-size: 18px; line-height: 1; padding: 3px 7px; border-radius: 6px; flex: none;
+}
+.x-btn:hover { color: var(--bad); background: var(--bad-soft); }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip {
+  font-size: 12.5px; font-weight: 500;
+  border: 1px solid var(--line); background: var(--card);
+  color: var(--ink-2); border-radius: var(--r-pill);
+  padding: 5px 12px; cursor: pointer; transition: all .15s ease;
+}
+.chip:hover { border-color: var(--hue); color: var(--hue); background: var(--hue-soft); }
+
+.toggle-chip {
+  font-size: 12.5px; font-weight: 600; border: 1px solid var(--line); background: var(--card);
+  border-radius: var(--r-pill); padding: 6px 14px; cursor: pointer; color: var(--ink-2);
+  transition: all .15s ease;
+}
+.toggle-chip:hover { border-color: var(--hue); color: var(--hue); }
+.toggle-chip[aria-pressed="true"] { background: var(--hue); border-color: var(--hue); color: #fff; }
+
+.filter-bar { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+
+.empty {
+  text-align: center; padding: 44px 22px;
+  border: 1.5px dashed var(--line); border-radius: var(--r);
+  color: var(--ink-3); background: var(--card);
+}
+.empty strong { display: block; font-family: var(--font-display); font-size: 16px; color: var(--ink); margin-bottom: 4px; }
+
+.meter { height: 6px; background: var(--line-soft); border-radius: var(--r-pill); overflow: hidden; }
+.meter > span { display: block; height: 100%; border-radius: var(--r-pill); background: var(--hue); transition: width .4s ease; }
+
+.badge {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: var(--r-pill); white-space: nowrap; flex: none;
+  background: var(--hue-soft); color: var(--hue);
+}
+.badge.b-ready { background: var(--ok); color: #fff; }
+.badge.b-close { background: var(--warn-soft); color: var(--warn); }
+.badge.b-far   { background: var(--line-soft); color: var(--ink-2); }
+
+.note-box {
+  background: var(--hue-soft); border-radius: var(--r);
+  padding: 14px 16px; font-size: 13px; color: var(--ink-2);
+  border: 1px solid color-mix(in srgb, var(--hue) 22%, transparent);
+}
+.note-box b { color: var(--ink); }
+
+.table-scroll { overflow-x: auto; }
+
+
+/* -----------------------------------------------------------------------------
+   5. PICTURES
+   The tile stays light in dark mode, the way a photograph would.
+-----------------------------------------------------------------------------*/
+.pic {
+  background: var(--hue-soft);
+  border-radius: var(--r-sm);
+  display: grid; place-items: center;
+  overflow: hidden; flex: none;
+}
+.pic-svg { width: 100%; height: 100%; display: block; }
+@media (prefers-color-scheme: dark) { .pic { background: color-mix(in srgb, var(--hue) 20%, #F2F3F7); } }
+:root[data-theme="dark"] .pic { background: color-mix(in srgb, var(--hue) 20%, #F2F3F7); }
+:root[data-theme="light"] .pic { background: var(--hue-soft); }
+
+.pic-lg { width: 100%; height: 96px; }
+.scene-tile { width: 168px; height: 92px; }
+@media (max-width: 620px) { .scene-tile { width: 100%; height: 76px; } }
+.pic-md { width: 62px; height: 48px; }
+.pic-sm { width: 40px; height: 32px; }
+
+
+/* -----------------------------------------------------------------------------
+   6. TAB 1 — WEEKLY PLAN
+-----------------------------------------------------------------------------*/
+.plan-scroll { overflow-x: auto; padding-bottom: 4px; }
+.plan-grid {
+  display: grid;
+  grid-template-columns: 104px repeat(4, minmax(168px, 1fr));
+  gap: 8px; min-width: 830px;
+}
+.plan-head {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--hue); background: var(--hue-soft);
+  padding: 8px 11px; border-radius: var(--r-sm);
+}
+.plan-head .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hue); }
+
+.plan-day {
+  display: flex; flex-direction: column; justify-content: center;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-sm);
+  padding: 9px 12px;
+}
+.plan-day .d-name { font-weight: 700; font-size: 13.5px; }
+.plan-day .d-date { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 10.5px; color: var(--ink-3); }
+.plan-day.is-today { background: linear-gradient(135deg, var(--blue), var(--purple)); border-color: transparent; }
+.plan-day.is-today .d-name, .plan-day.is-today .d-date { color: #fff; }
+
+.plan-cell { position: relative; }
+.plan-cell input {
+  width: 100%; height: 100%; min-height: 46px;
+  border: 1px solid var(--line); background: var(--card);
+  padding: 8px 11px; border-radius: var(--r-sm); font-size: 13px;
+  transition: all .15s ease;
+}
+.plan-cell input::placeholder { color: var(--ink-3); }
+.plan-cell input:hover { border-color: var(--hue); }
+.plan-cell input:focus { border-color: var(--hue); box-shadow: 0 0 0 3px var(--hue-soft); outline: none; }
+.plan-cell.filled input { background: var(--hue-soft); border-color: color-mix(in srgb, var(--hue) 30%, transparent); font-weight: 600; }
+
+.plan-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 13px 15px; box-shadow: var(--shadow-1); border-left: 3px solid var(--hue); }
+.stat .stat-n { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 600; line-height: 1.1; color: var(--hue); }
+.stat .stat-n small { color: var(--ink-3); font-size: 14px; }
+.stat .stat-l { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin-top: 3px; }
+
+
+/* -----------------------------------------------------------------------------
+   7. TABS 2 & 3 — LISTS
+-----------------------------------------------------------------------------*/
+.add-bar {
+  display: grid; grid-template-columns: minmax(0,1fr) 84px 148px 128px auto; gap: 8px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 12px; box-shadow: var(--shadow-1);
+}
+.add-bar.no-list { grid-template-columns: minmax(0,1fr) 84px 148px auto; }
+
+.list-block { margin-top: 16px; }
+.list-block > .card { overflow: hidden; }
+.list-head {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 12px 16px; background: var(--hue-soft); border-bottom: 1px solid var(--line);
+}
+.list-head h3 { font-size: 15px; color: var(--hue); }
+.list-head .hint { font-size: 12px; color: var(--ink-2); flex: 1; min-width: 140px; }
+.list-head .count-pill { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; background: var(--hue); color: #fff; padding: 2px 9px; border-radius: var(--r-pill); }
+
+.cat-group { padding: 4px 16px 10px; }
+.cat-group > .eyebrow { display: block; padding: 12px 0 6px; }
+
+.line-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
+.line-item:last-child { border-bottom: none; }
+.line-item.done .inline-name { text-decoration: line-through; color: var(--ink-3); }
+
+/* Names and quantities are always editable — no edit mode to enter. */
+.inline-name, .inline-qty {
+  border: 1px solid transparent; background: transparent;
+  border-radius: 6px; padding: 5px 8px; font-size: 14px; transition: all .14s ease;
+}
+.inline-name { flex: 1; min-width: 0; }
+.inline-qty {
+  width: 82px; flex: none; text-align: right;
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--ink-2);
+}
+.inline-name:hover, .inline-qty:hover { background: var(--card-2); border-color: var(--line); }
+.inline-name:focus, .inline-qty:focus { background: var(--card); border-color: var(--hue); box-shadow: 0 0 0 3px var(--hue-soft); outline: none; }
+
+.progress-strip {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 13px 16px; box-shadow: var(--shadow-1); margin-bottom: 14px;
+}
+.progress-strip .meter { flex: 1; min-width: 130px; }
+
+
+/* -----------------------------------------------------------------------------
+   8. TAB 4 — COOK IT TONIGHT
+-----------------------------------------------------------------------------*/
+.suggest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: 12px; }
+
+.dish {
+  display: flex; flex-direction: column; gap: 9px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 12px; box-shadow: var(--shadow-1);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.dish:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); border-color: var(--hue); }
+.dish.ready { border-color: var(--ok); }
+.dish h4 { font-size: 15.5px; line-height: 1.25; }
+.dish-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 9px; }
+.dish-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 3px; flex-wrap: wrap; }
+.have-line { font-size: 12px; color: var(--ink-2); }
+.have-line b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+
+.miss-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.miss {
+  font-size: 11.5px; font-weight: 600;
+  background: var(--bad-soft); color: var(--bad);
+  border: 1px solid transparent; border-radius: 6px; padding: 3px 8px; cursor: pointer;
+}
+.miss:hover { border-color: var(--bad); }
+
+
+/* -----------------------------------------------------------------------------
+   9. TAB 5 — RECIPE BOOK
+-----------------------------------------------------------------------------*/
+.recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(288px, 1fr)); gap: 12px; align-items: start; }
+
+.rcard {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+  box-shadow: var(--shadow-1); overflow: hidden; transition: box-shadow .18s ease, border-color .18s ease;
+}
+.rcard:hover { box-shadow: var(--shadow-2); }
+.rcard.open { border-color: var(--hue); box-shadow: var(--shadow-2); }
+
+.rcard-head { display: flex; gap: 12px; align-items: center; padding: 12px; cursor: pointer; }
+.rcard-head:hover { background: var(--card-2); }
+.rcard-head h4 { font-size: 15.5px; line-height: 1.25; }
+.rcard-meta { font-size: 11px; color: var(--ink-3); margin-top: 3px; font-weight: 500; }
+.rcard-meta .tagdot { color: var(--hue); font-weight: 700; }
+
+.star { border: none; background: none; cursor: pointer; padding: 3px; line-height: 0; color: var(--ink-3); flex: none; }
+.star svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.star:hover { color: var(--yellow); }
+.star.on { color: var(--yellow); }
+.star.on svg { fill: currentColor; }
+
+.rcard-body { padding: 0 14px 14px; border-top: 1px solid var(--line-soft); }
+.rcard-body h5 { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin: 14px 0 7px; }
+
+.ing-list { list-style: none; margin: 0; padding: 0; }
+.ing-list li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 13.5px; border-bottom: 1px dashed var(--line); }
+.ing-list li:last-child { border-bottom: none; }
+.ing-list .amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-3); font-size: 12px; white-space: nowrap; }
+.ing-list li.in-stock .nm { color: var(--ok); font-weight: 600; }
+
+.step-list { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.step-list li { position: relative; padding-left: 28px; margin-bottom: 9px; font-size: 13.5px; color: var(--ink-2); counter-increment: step; }
+.step-list li::before {
+  content: counter(step); position: absolute; left: 0; top: 1px;
+  width: 19px; height: 19px; border-radius: 50%;
+  background: var(--hue); color: #fff;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+  display: grid; place-items: center;
+}
+
+.rcard-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.rcard-actions select { padding: 6px 9px; font-size: 12.5px; }
+.rcard-actions .span-2 { grid-column: 1 / -1; }
+
+/* --- edit mode -------------------------------------------------------------*/
+.edit-grid { display: grid; gap: 8px; }
+.edit-row { display: grid; grid-template-columns: minmax(0,1fr) 88px auto; gap: 6px; align-items: center; }
+.edit-row .field { padding: 6px 9px; font-size: 13px; }
+.edit-two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.edit-flag { display: flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; }
+
+
+/* -----------------------------------------------------------------------------
+   10. TAB 6 — HEALTHY EATING
+-----------------------------------------------------------------------------*/
+.health-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(212px, 1fr)); gap: 12px; }
+.score-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 15px; box-shadow: var(--shadow-1); border-top: 3px solid var(--hue); }
+.score-card .val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 27px; font-weight: 600; line-height: 1.1; color: var(--hue); margin: 6px 0 9px; }
+.score-card .val small { font-size: 14px; color: var(--ink-3); }
+.score-card .note { font-size: 12px; color: var(--ink-2); margin-top: 9px; }
+
+.plate-wrap { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.plate-key { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; flex: 1; min-width: 240px; }
+.plate-key li { display: flex; gap: 10px; align-items: baseline; font-size: 13.5px; }
+.plate-key .swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; transform: translateY(1px); }
+.plate-key span { color: var(--ink-2); }
+
+.habit-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.habit-table th, .habit-table td { padding: 9px 7px; border-bottom: 1px solid var(--line-soft); text-align: center; }
+.habit-table th { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+.habit-table th:first-child, .habit-table td:first-child { text-align: left; }
+.habit-table th.is-today { color: var(--blue); }
+.habit-table .h-label { display: flex; align-items: center; gap: 9px; color: var(--ink-2); }
+.habit-table .h-label i { width: 9px; height: 9px; border-radius: 50%; background: var(--hue); flex: none; }
+
+.dot-btn {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--line); background: transparent; cursor: pointer; padding: 0;
+  transition: all .15s ease;
+}
+.dot-btn:hover { border-color: var(--hue); transform: scale(1.12); }
+.dot-btn[aria-pressed="true"] { background: var(--hue); border-color: var(--hue); }
+
+.swap-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.swap-table th { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); text-align: left; padding: 0 12px 8px 0; border-bottom: 1px solid var(--line); }
+.swap-table td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+.swap-table td:nth-child(2) { color: var(--ok); font-weight: 600; }
+.swap-table td:last-child { color: var(--ink-2); font-size: 12.5px; }
+
+
+/* -----------------------------------------------------------------------------
+   11. TOAST, RESPONSIVE, PRINT
+-----------------------------------------------------------------------------*/
+#toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 14px);
+  background: var(--ink); color: var(--bg);
+  padding: 10px 18px; border-radius: var(--r-pill); font-size: 13px; font-weight: 500;
+  opacity: 0; pointer-events: none; transition: all .24s ease; z-index: 80;
+  box-shadow: var(--shadow-3); max-width: 90vw; text-align: center;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 760px) {
+  .shell { padding: 0 12px 72px; }
+  .masthead { padding: 18px 0 14px; }
+  .add-bar, .add-bar.no-list { grid-template-columns: 1fr 1fr; }
+  .add-bar > *:first-child { grid-column: 1 / -1; }
+  .tab .tab-text { display: none; }
+  .tab { padding: 9px 13px; }
+  .radio-label { display: none; }
+  .plate-key { min-width: 0; }
+}
+
+@media print {
+  .tabbar, .masthead-right, .add-bar, .x-btn, .chip-row, .filter-bar, #toast, .radio-panel, .dish-actions, .rcard-actions { display: none !important; }
+  body { background: #fff; }
+  .panel[hidden] { display: block !important; }
+  .card, .dish, .rcard, .score-card, .panel-head { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+
+<!--
+  MARKUP ONLY. Every list, card, table and picture is rendered by assets/app.js
+  into the empty containers marked "filled by app.js".
+    Content (recipes, sections, habits) → assets/data.js
+    Illustrations                       → assets/art.js
+    Kitchen radio                       → assets/music.js
+-->
+
+<div class="shell">
+
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-6Z"/><path d="M19 11h2v3h-2M8 7c0-1.5-1-1.5-1-3M12 7c0-1.5-1-1.5-1-3M16 7c0-1.5-1-1.5-1-3"/></svg>
+      </span>
+      <div>
+        <h1>Kitchen Ledger</h1>
+        <div class="tagline">Plan the week · shop once · cook what you have</div>
+      </div>
+    </div>
+
+    <div class="masthead-right">
+      <div class="week-stamp" id="weekStamp">—</div>
+
+      <!-- Kitchen radio: generated moods, or your own files. -->
+      <div class="radio" id="radio">
+        <button class="radio-play" id="radioPlay" aria-label="Play music">
+          <svg viewBox="0 0 24 24" id="radioIcon" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg>
+        </button>
+        <span class="radio-label" id="radioLabel">Kitchen radio</span>
+        <button class="radio-more" id="radioMore" aria-expanded="false">Music ▾</button>
+      </div>
+
+      <button class="btn btn-sm" id="printBtn">Print</button>
+      <button class="btn btn-sm btn-danger" id="resetBtn">Reset</button>
+    </div>
+  </header>
+
+  <nav class="tabbar" role="tablist" aria-label="Planner sections"><!-- filled by app.js --></nav>
+
+  <main class="sheet">
+
+    <!-- ===================== 1. WEEKLY MEALS ===================== -->
+    <section class="panel c-blue" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan">
+      <div class="panel-head" id="head-plan"><!-- filled by app.js --></div>
+
+      <div class="row" id="planNav" style="justify-content:center;margin-bottom:12px"><!-- filled by app.js --></div>
+
+      <div class="plan-scroll">
+        <div class="plan-grid" id="planGrid"><!-- filled by app.js --></div>
+      </div>
+
+      <div class="plan-stats" id="planStats"><!-- filled by app.js --></div>
+
+      <div class="row" style="margin-top:16px">
+        <button class="btn btn-primary" id="planToGrocery">Add missing ingredients to grocery list</button>
+        <button class="btn" id="fillSuggested">Fill empty slots from my kitchen</button>
+        <button class="btn btn-quiet" id="clearWeek">Clear this week</button>
+      </div>
+
+      <div class="section-rule"><h3>The last month</h3><span class="eyebrow">Every week you have planned</span></div>
+      <div id="historyOut"><!-- filled by app.js --></div>
+    </section>
+
+    <!-- ===================== 2. GROCERY LIST ===================== -->
+    <section class="panel c-yellow" id="panel-grocery" role="tabpanel" aria-labelledby="tab-grocery" hidden>
+      <div class="panel-head" id="head-grocery"><!-- filled by app.js --></div>
+
+      <div class="progress-strip">
+        <span class="eyebrow">Basket</span>
+        <div class="meter"><span id="gBar" style="width:0%;background:var(--ok)"></span></div>
+        <span class="mono" style="font-size:12.5px;color:var(--ink-2)" id="gProgress">0 of 0 picked up</span>
+        <button class="btn btn-sm btn-quiet" id="untickAll">Untick basics</button>
+      </div>
+
+      <form class="add-bar" id="groceryForm">
+        <input class="field" id="gName" placeholder="Add an item — tomatoes, oats, paneer…" autocomplete="off" required aria-label="Item name">
+        <input class="field" id="gQty" placeholder="Qty" autocomplete="off" aria-label="Quantity">
+        <select class="field" id="gCat" aria-label="Shop section"><!-- filled by app.js --></select>
+        <select class="field" id="gList" aria-label="Which list"><!-- filled by app.js --></select>
+        <button class="btn btn-primary" type="submit">Add</button>
+      </form>
+      <div class="chip-row" id="gQuick"><!-- filled by app.js --></div>
+
+      <div id="groceryList"><!-- filled by app.js --></div>
+    </section>
+
+    <!-- ===================== 3. IN MY KITCHEN ===================== -->
+    <section class="panel c-green" id="panel-pantry" role="tabpanel" aria-labelledby="tab-pantry" hidden>
+      <div class="panel-head" id="head-pantry"><!-- filled by app.js --></div>
+
+      <form class="add-bar no-list" id="pantryForm">
+        <input class="field" id="pName" placeholder="Add what you have — rice, eggs, spinach…" autocomplete="off" required aria-label="Item name">
+        <input class="field" id="pQty" placeholder="Qty" autocomplete="off" aria-label="Quantity">
+        <select class="field" id="pCat" aria-label="Shop section"><!-- filled by app.js --></select>
+        <button class="btn btn-primary" type="submit">Add</button>
+      </form>
+      <div class="chip-row" id="pQuick"><!-- filled by app.js --></div>
+
+      <div class="note-box" style="margin-top:16px">
+        <b>Basics are assumed.</b> Salt, oil, common spices and water count as always in stock, so a dish isn't marked incomplete over a pinch of turmeric.
+        <label style="display:inline-flex;gap:8px;align-items:center;margin-left:8px;cursor:pointer">
+          <input type="checkbox" class="tick" id="assumeStaples"> <span style="font-size:12.5px">Assume I have the basics</span>
+        </label>
+      </div>
+
+      <div id="pantryList"><!-- filled by app.js --></div>
+    </section>
+
+    <!-- ===================== 4. COOK IT TONIGHT ===================== -->
+    <section class="panel c-pink" id="panel-cook" role="tabpanel" aria-labelledby="tab-cook" hidden>
+      <div class="panel-head" id="head-cook"><!-- filled by app.js --></div>
+
+      <div class="filter-bar" id="cookFilters"><!-- filled by app.js --></div>
+
+      <div id="cookOut"><!-- filled by app.js --></div>
+    </section>
+
+    <!-- ===================== 5. RECIPE BOOK ===================== -->
+    <section class="panel c-purple" id="panel-recipes" role="tabpanel" aria-labelledby="tab-recipes" hidden>
+      <div class="panel-head" id="head-recipes"><!-- filled by app.js --></div>
+
+      <div class="filter-bar">
+        <input class="field" id="rSearch" placeholder="Search dishes or ingredients…" style="max-width:250px" autocomplete="off" aria-label="Search recipes">
+        <span id="recipeFilters"><!-- filled by app.js --></span>
+      </div>
+      <div class="row" id="hiddenBar" style="margin:-6px 0 14px"><!-- filled by app.js --></div>
+
+      <div class="recipe-grid" id="recipeOut"><!-- filled by app.js --></div>
+
+      <div class="section-rule"><h3>Write your own recipe</h3></div>
+      <form id="customForm" class="card pad" style="display:grid;gap:9px;max-width:640px">
+        <div class="row">
+          <input class="field" id="cName" placeholder="Dish name — e.g. Grandma's khichdi" style="flex:2;min-width:180px" required aria-label="Dish name">
+          <select class="field" id="cMeal" style="flex:1;min-width:118px" aria-label="Meal"><!-- filled by app.js --></select>
+        </div>
+        <input class="field" id="cIng" placeholder="Ingredients, separated by commas — rice, moong dal, ghee, cumin" required aria-label="Ingredients">
+        <textarea class="field" id="cSteps" rows="3" placeholder="Method — one step per line" aria-label="Method"></textarea>
+        <div class="row">
+          <label class="edit-flag"><input type="checkbox" class="tick" id="cVeg" checked> Vegetarian</label>
+          <span style="flex:1"></span>
+          <button class="btn btn-primary" type="submit">Save to recipe book</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================== 6. HEALTHY EATING ===================== -->
+    <section class="panel c-teal" id="panel-health" role="tabpanel" aria-labelledby="tab-health" hidden>
+      <div class="panel-head" id="head-health"><!-- filled by app.js --></div>
+
+      <div class="health-grid" id="healthScores"><!-- filled by app.js --></div>
+
+      <div class="section-rule"><h3>How to build the plate</h3></div>
+      <div class="card pad plate-wrap">
+        <svg width="168" height="168" viewBox="0 0 200 200" role="img" aria-label="A plate divided into one half vegetables, one quarter protein and one quarter grains">
+          <circle cx="100" cy="100" r="95" fill="var(--card-2)" stroke="var(--line)" stroke-width="3"/>
+          <path d="M100 100 L100 12 A88 88 0 0 0 100 188 Z" fill="var(--green)"/>
+          <path d="M100 100 L100 12 A88 88 0 0 1 188 100 Z" fill="var(--purple)"/>
+          <path d="M100 100 L188 100 A88 88 0 0 1 100 188 Z" fill="var(--yellow)"/>
+          <path d="M100 12 V188 M100 100 H188" stroke="var(--card)" stroke-width="4"/>
+          <circle cx="100" cy="100" r="88" fill="none" stroke="var(--card)" stroke-width="4"/>
+        </svg>
+        <ul class="plate-key">
+          <li><span class="swatch" style="background:var(--green)"></span><span><b>Half the plate — vegetables and fruit.</b> Two or more colours; the wider the range, the wider the fibre and micronutrients.</span></li>
+          <li><span class="swatch" style="background:var(--purple)"></span><span><b>A quarter — protein.</b> Dal, chickpeas, paneer, eggs, fish, chicken. Roughly a palm-sized portion at each main meal.</span></li>
+          <li><span class="swatch" style="background:var(--yellow)"></span><span><b>A quarter — grains.</b> Prefer whole: brown rice, millet, whole-wheat roti, oats. They keep you full longer than refined flour.</span></li>
+        </ul>
+      </div>
+
+      <div class="section-rule"><h3>This week's habits</h3></div>
+      <div class="card pad table-scroll">
+        <table class="habit-table" id="habitTable"><!-- filled by app.js --></table>
+      </div>
+
+      <div class="section-rule"><h3>Easy swaps</h3></div>
+      <div class="card pad table-scroll">
+        <table class="swap-table">
+          <thead><tr><th>Instead of</th><th>Try</th><th>Why it helps</th></tr></thead>
+          <tbody>
+            <tr><td>White rice at every meal</td><td>Brown rice, millet or a rice–dal khichdi</td><td>More fibre, a slower rise in blood sugar, fuller for longer.</td></tr>
+            <tr><td>Deep-fried snacks</td><td>Roasted chana, makhana or fruit with nuts</td><td>Same crunch without the oil load; adds protein and fibre.</td></tr>
+            <tr><td>Sugary breakfast cereal</td><td>Oats or poha with peanuts and vegetables</td><td>Steadier energy through the morning, far less added sugar.</td></tr>
+            <tr><td>Cream in curries</td><td>Whisked yogurt or a cashew–tomato base</td><td>Keeps the body of the gravy with less saturated fat.</td></tr>
+            <tr><td>Fruit juice</td><td>The whole fruit</td><td>The fibre stays in, which blunts the sugar spike.</td></tr>
+            <tr><td>Salt for flavour</td><td>Lemon, tamarind, pepper, fresh herbs</td><td>Brightens the dish while easing the sodium load.</td></tr>
+            <tr><td>Cooking one meal at a time</td><td>Batch dal, grains and chopped vegetables</td><td>A stocked fridge is what makes the healthy option the easy one.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note-box" style="margin-top:22px">
+        <b>A note on the numbers.</b> These readings describe the balance of the plan you typed, not your health. They are general guidance for a healthy adult — for anything involving a medical condition, pregnancy or a prescribed diet, take it to a doctor or a registered dietitian.
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Kitchen radio panel -->
+<div class="radio-panel" id="radioPanel" role="dialog" aria-label="Kitchen radio">
+  <div class="row" style="justify-content:space-between">
+    <h4>Kitchen radio</h4>
+    <button class="x-btn" id="radioClose" aria-label="Close">×</button>
+  </div>
+  <p style="font-size:12px;color:var(--ink-2);margin:2px 0 8px">Built-in moods are generated as they play — no files, no internet.</p>
+  <div id="moodList"><!-- filled by app.js --></div>
+
+  <label class="eyebrow" style="display:block;margin-top:14px">Volume</label>
+  <input type="range" class="vol" id="radioVol" min="0" max="100" value="50" aria-label="Volume">
+
+  <div class="section-rule" style="margin:14px 0 8px"><h3 style="font-size:13px">Your own tracks</h3></div>
+  <p style="font-size:12px;color:var(--ink-2);margin:0 0 8px">Plays from your machine — nothing is uploaded. Browsers forget the files on reload, so pick them again next time.</p>
+  <input type="file" id="radioFiles" accept="audio/*" multiple style="font-size:12px;max-width:100%">
+  <div class="track-list" id="trackList"></div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<datalist id="dishNames"><!-- filled by app.js --></datalist>
+
+<script>
+/* =============================================================================
+   Kitchen Ledger — CONTENT
+   =============================================================================
+   The only file you need to touch to change what the planner knows about.
+   No logic lives here. Everything hangs off one global, KL_DATA, so the file
+   loads from disk with a plain <script> tag.
+
+   TO ADD A RECIPE — copy an entry in RECIPES and change it:
+
+     {
+       id:    'd13',                  // unique across the whole list
+       name:  'Lemon Rice',           // what the planner autocompletes on
+       meal:  'dinner',               // must be one of MEALS (below)
+       veg:   true,
+       time:  '20 min',
+       serves: 2,
+       pic:   'bowlRice',             // illustration — see assets/art.js
+       tags:  ['light','quick'],      // see TAGS — these drive Healthy Eating
+       ing: [                         // n = name, q = quantity,
+         { n:'rice', q:'2 cups' },    //   s:1 = staple, assumed in stock
+         { n:'lemon', q:'1' },
+         { n:'mustard seeds', q:'1 tsp', s:1 }
+       ],
+       steps: ['Do this.', 'Then this.']
+     }
+
+   Ingredient names are matched loosely against whatever the user typed into
+   their kitchen list, so write them plainly — 'tomato', not '3 ripe tomatoes'.
+============================================================================= */
+
+window.KL_DATA = (function () {
+  'use strict';
+
+  /* ---------------------------------------------------------------------------
+     THE WEEK
+     Add or remove a meal here and the plan grid, the suggestion groups, the
+     recipe filters and the Healthy Eating totals all follow.
+  ----------------------------------------------------------------------------*/
+  const DAYS  = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const MEALS = ['breakfast','lunch','snacks','dinner'];
+
+  /* Each meal owns a colour, used for its column, its cards and its chips. */
+  const MEAL_HUE = { breakfast:'yellow', lunch:'blue', snacks:'pink', dinner:'purple' };
+
+  /* ---------------------------------------------------------------------------
+     TAGS
+     Only these affect the Healthy Eating readings. Anything else you add is
+     searchable in the recipe book but otherwise decorative.
+  ----------------------------------------------------------------------------*/
+  const TAGS = {
+    'veg-forward':  'Counts toward the vegetable-forward reading',
+    'high-protein': 'Counts toward the protein reading',
+    'whole-grain':  'Counts toward whole grains & fibre',
+    'high-fibre':   'Counts toward whole grains & fibre',
+    'rich':         'Counts toward rich or heavy meals',
+    'comfort':      'Counts toward rich or heavy meals'
+  };
+
+  /* ---------------------------------------------------------------------------
+     RECIPES
+  ----------------------------------------------------------------------------*/
+  const RECIPES = [
+
+    /* ------------------------------ BREAKFAST ------------------------------ */
+    { id:'b1', name:'Masala Poha', meal:'breakfast', veg:true, time:'20 min', serves:2, pic:'bowlRice', tags:['veg-forward','whole-grain','light'],
+      ing:[{n:'poha',q:'2 cups'},{n:'onion',q:'1'},{n:'potato',q:'1'},{n:'peanuts',q:'3 tbsp'},{n:'curry leaves',q:'8'},{n:'lemon',q:'½'},{n:'turmeric',q:'½ tsp',s:1},{n:'mustard seeds',q:'1 tsp',s:1},{n:'oil',q:'2 tbsp',s:1}],
+      steps:['Rinse the poha in a sieve until just soft, then leave it to drain.','Temper mustard seeds, peanuts and curry leaves in hot oil.','Add onion and diced potato; cook covered until the potato is tender.','Stir in turmeric and the drained poha, warm through, finish with lemon.'] },
+
+    { id:'b2', name:'Vegetable Upma', meal:'breakfast', veg:true, time:'25 min', serves:2, pic:'bowlRice', tags:['veg-forward','light'],
+      ing:[{n:'semolina',q:'1 cup'},{n:'onion',q:'1'},{n:'carrot',q:'1'},{n:'peas',q:'¼ cup'},{n:'green chilli',q:'1'},{n:'curry leaves',q:'8'},{n:'mustard seeds',q:'1 tsp',s:1},{n:'oil',q:'2 tbsp',s:1}],
+      steps:['Dry-roast the semolina until it smells nutty; set aside.','Temper mustard seeds, chilli and curry leaves, then soften the onion.','Add carrot and peas with 2½ cups water and salt; bring to a boil.','Rain in the semolina while stirring, cover and rest 5 minutes.'] },
+
+    { id:'b3', name:'Besan Chilla', meal:'breakfast', veg:true, time:'15 min', serves:2, pic:'pancake', tags:['high-protein','veg-forward','light'],
+      ing:[{n:'gram flour',q:'1 cup'},{n:'onion',q:'1'},{n:'tomato',q:'1'},{n:'coriander',q:'handful'},{n:'green chilli',q:'1'},{n:'turmeric',q:'¼ tsp',s:1},{n:'oil',q:'2 tsp',s:1}],
+      steps:['Whisk gram flour with water to a pouring batter; rest 10 minutes.','Fold in finely chopped onion, tomato, chilli and coriander.','Ladle onto a hot pan, spread thin, drizzle a little oil.','Cook until the edges lift, flip once and serve hot.'] },
+
+    { id:'b4', name:'Masala Omelette', meal:'breakfast', veg:false, time:'10 min', serves:1, pic:'egg', tags:['high-protein','quick'],
+      ing:[{n:'eggs',q:'3'},{n:'onion',q:'½'},{n:'tomato',q:'1'},{n:'green chilli',q:'1'},{n:'coriander',q:'handful'},{n:'oil',q:'1 tsp',s:1},{n:'black pepper',q:'pinch',s:1}],
+      steps:['Beat the eggs with salt and pepper until just frothy.','Stir through onion, tomato, chilli and coriander.','Pour into a hot oiled pan and pull the set edges inward.','Fold when the top is barely wet and slide onto the plate.'] },
+
+    { id:'b5', name:'Overnight Oats with Banana', meal:'breakfast', veg:true, time:'5 min + rest', serves:1, pic:'fruit', tags:['whole-grain','no-cook','high-fibre'],
+      ing:[{n:'oats',q:'½ cup'},{n:'milk',q:'¾ cup'},{n:'banana',q:'1'},{n:'chia seeds',q:'1 tsp'},{n:'honey',q:'1 tsp'},{n:'cinnamon',q:'pinch',s:1}],
+      steps:['Stir oats, chia and milk together in a jar.','Refrigerate overnight, or at least four hours.','Top with sliced banana, honey and a dusting of cinnamon.'] },
+
+    { id:'b6', name:'Idli with Coconut Chutney', meal:'breakfast', veg:true, time:'20 min', serves:2, pic:'flatbread', tags:['fermented','light','steamed'],
+      ing:[{n:'idli batter',q:'2 cups'},{n:'coconut',q:'½ cup'},{n:'green chilli',q:'2'},{n:'ginger',q:'1 inch'},{n:'curry leaves',q:'6'},{n:'mustard seeds',q:'½ tsp',s:1}],
+      steps:['Grease the idli plates and pour in the batter.','Steam for 10–12 minutes until a skewer comes out clean.','Blend coconut, chilli and ginger with a splash of water.','Temper mustard seeds and curry leaves over the chutney.'] },
+
+    { id:'b7', name:'Avocado Toast with Egg', meal:'breakfast', veg:false, time:'12 min', serves:1, pic:'toast', tags:['high-protein','good-fats','quick'],
+      ing:[{n:'bread',q:'2 slices'},{n:'avocado',q:'1'},{n:'eggs',q:'2'},{n:'lemon',q:'½'},{n:'chilli flakes',q:'pinch',s:1},{n:'olive oil',q:'1 tsp',s:1}],
+      steps:['Toast the bread until firm enough to hold a topping.','Mash the avocado with lemon, salt and chilli flakes.','Fry or poach the eggs to your liking.','Spread, top with the egg, finish with olive oil.'] },
+
+    { id:'b8', name:'Paneer Bhurji', meal:'breakfast', veg:true, time:'15 min', serves:2, pic:'paneer', tags:['high-protein','veg-forward'],
+      ing:[{n:'paneer',q:'200 g'},{n:'onion',q:'1'},{n:'tomato',q:'1'},{n:'capsicum',q:'½'},{n:'green chilli',q:'1'},{n:'turmeric',q:'¼ tsp',s:1},{n:'oil',q:'1 tbsp',s:1}],
+      steps:['Soften onion, chilli and capsicum in hot oil.','Add tomato and turmeric; cook until the tomato collapses.','Crumble in the paneer and toss for two minutes only.','Finish with coriander so it stays soft, not rubbery.'] },
+
+    { id:'b9', name:'Banana Peanut Butter Smoothie', meal:'breakfast', veg:true, time:'5 min', serves:1, pic:'smoothie', tags:['high-protein','no-cook','quick'],
+      ing:[{n:'banana',q:'1'},{n:'milk',q:'1 cup'},{n:'peanut butter',q:'1 tbsp'},{n:'oats',q:'2 tbsp'},{n:'honey',q:'1 tsp'}],
+      steps:['Put everything in a blender with a few ice cubes.','Blend until completely smooth.','Loosen with milk if it is thicker than you like.'] },
+
+    { id:'b10', name:'Aloo Paratha', meal:'breakfast', veg:true, time:'35 min', serves:2, pic:'flatbread', tags:['rich','comfort'],
+      ing:[{n:'wheat flour',q:'2 cups'},{n:'potato',q:'3'},{n:'onion',q:'1'},{n:'coriander',q:'handful'},{n:'green chilli',q:'1'},{n:'butter',q:'2 tbsp'},{n:'yogurt',q:'to serve'}],
+      steps:['Knead a soft dough with flour, water and a little salt; rest 20 minutes.','Mash boiled potato with onion, chilli, coriander and salt.','Stuff each dough ball, seal and roll out gently.','Cook on a hot tawa with butter until golden on both sides.'] },
+
+    { id:'b11', name:'Greek Yogurt Fruit Bowl', meal:'breakfast', veg:true, time:'5 min', serves:1, pic:'fruit', tags:['high-protein','no-cook','veg-forward'],
+      ing:[{n:'yogurt',q:'1 cup'},{n:'banana',q:'1'},{n:'apple',q:'1'},{n:'almonds',q:'8'},{n:'honey',q:'1 tsp'}],
+      steps:['Spoon the yogurt into a bowl and level it.','Layer over sliced banana and apple.','Scatter chopped almonds and trail honey across the top.'] },
+
+    { id:'b12', name:'Scrambled Eggs on Toast', meal:'breakfast', veg:false, time:'10 min', serves:1, pic:'egg', tags:['high-protein','quick'],
+      ing:[{n:'eggs',q:'3'},{n:'bread',q:'2 slices'},{n:'butter',q:'1 tbsp'},{n:'milk',q:'2 tbsp'},{n:'black pepper',q:'pinch',s:1}],
+      steps:['Beat the eggs with milk, salt and pepper.','Melt butter in a cold pan over low heat.','Stir slowly and constantly; pull off the heat while still glossy.','Pile onto hot buttered toast.'] },
+
+    /* -------------------------------- LUNCH -------------------------------- */
+    { id:'l1', name:'Rajma Chawal', meal:'lunch', veg:true, time:'45 min', serves:3, pic:'curry', tags:['high-protein','high-fibre','comfort'],
+      ing:[{n:'kidney beans',q:'1 cup'},{n:'rice',q:'1½ cups'},{n:'onion',q:'2'},{n:'tomato',q:'3'},{n:'ginger',q:'1 inch'},{n:'garlic',q:'4 cloves'},{n:'garam masala',q:'1 tsp',s:1},{n:'oil',q:'2 tbsp',s:1}],
+      steps:['Soak the beans overnight, then pressure-cook until soft.','Brown onion, then ginger-garlic, then tomato to a thick masala.','Add the beans with their liquid and simmer 20 minutes.','Mash a few beans against the pan to thicken; serve over rice.'] },
+
+    { id:'l2', name:'Chana Masala', meal:'lunch', veg:true, time:'35 min', serves:3, pic:'curry', tags:['high-protein','high-fibre','veg-forward'],
+      ing:[{n:'chickpeas',q:'2 cups'},{n:'onion',q:'2'},{n:'tomato',q:'3'},{n:'ginger',q:'1 inch'},{n:'garlic',q:'4 cloves'},{n:'garam masala',q:'1 tsp',s:1},{n:'oil',q:'2 tbsp',s:1}],
+      steps:['Fry the onion until deep golden — this is where the colour comes from.','Add ginger-garlic, then tomato; cook until the oil separates.','Fold in the chickpeas with a cup of water and simmer 15 minutes.','Crush a spoonful of chickpeas into the gravy to thicken it.'] },
+
+    { id:'l3', name:'Dal Tadka with Rice', meal:'lunch', veg:true, time:'30 min', serves:3, pic:'dal', tags:['high-protein','comfort','light'],
+      ing:[{n:'toor dal',q:'1 cup'},{n:'rice',q:'1 cup'},{n:'tomato',q:'1'},{n:'garlic',q:'4 cloves'},{n:'ghee',q:'1 tbsp'},{n:'cumin',q:'1 tsp',s:1},{n:'turmeric',q:'½ tsp',s:1}],
+      steps:['Pressure-cook dal with turmeric and tomato until falling apart.','Whisk smooth and loosen with hot water to the consistency you like.','Sizzle cumin and sliced garlic in ghee until fragrant, not brown.','Pour the tempering over the dal and cover for a minute before serving.'] },
+
+    { id:'l4', name:'Vegetable Pulao', meal:'lunch', veg:true, time:'30 min', serves:3, pic:'bowlRice', tags:['veg-forward','one-pot'],
+      ing:[{n:'rice',q:'1½ cups'},{n:'carrot',q:'1'},{n:'peas',q:'½ cup'},{n:'beans',q:'8'},{n:'onion',q:'1'},{n:'ghee',q:'2 tbsp'},{n:'bay leaf',q:'1',s:1},{n:'cumin',q:'1 tsp',s:1}],
+      steps:['Rinse and soak the rice for 20 minutes, then drain.','Fry whole spices and onion in ghee until the onion is golden.','Add the vegetables, then the rice, and toss gently for a minute.','Pour in 2¼ cups water, cover and cook until the water is gone; rest 10 minutes.'] },
+
+    { id:'l5', name:'Grilled Chicken Salad', meal:'lunch', veg:false, time:'25 min', serves:2, pic:'salad', tags:['high-protein','veg-forward','light'],
+      ing:[{n:'chicken',q:'300 g'},{n:'lettuce',q:'1 head'},{n:'cucumber',q:'1'},{n:'tomato',q:'2'},{n:'lemon',q:'1'},{n:'olive oil',q:'2 tbsp',s:1},{n:'black pepper',q:'to taste',s:1}],
+      steps:['Marinate the chicken in lemon, oil, salt and pepper for 15 minutes.','Grill or pan-sear 5–6 minutes a side, then rest before slicing.','Toss the leaves, cucumber and tomato with oil and lemon.','Lay the sliced chicken over the top.'] },
+
+    { id:'l6', name:'Paneer Kathi Roll', meal:'lunch', veg:true, time:'25 min', serves:2, pic:'wrap', tags:['high-protein','portable'],
+      ing:[{n:'chapati',q:'4'},{n:'paneer',q:'250 g'},{n:'capsicum',q:'1'},{n:'onion',q:'1'},{n:'yogurt',q:'3 tbsp'},{n:'chilli powder',q:'1 tsp',s:1},{n:'oil',q:'1 tbsp',s:1}],
+      steps:['Marinate paneer cubes in yogurt, chilli powder and salt for 15 minutes.','Sear the paneer hard and fast, then set aside.','In the same pan, char strips of onion and capsicum.','Pile onto warm chapatis, roll tight and wrap the base.'] },
+
+    { id:'l7', name:'Tomato Basil Pasta', meal:'lunch', veg:true, time:'25 min', serves:2, pic:'noodles', tags:['comfort','quick'],
+      ing:[{n:'pasta',q:'250 g'},{n:'tomato',q:'5'},{n:'garlic',q:'4 cloves'},{n:'basil',q:'handful'},{n:'cheese',q:'to finish'},{n:'olive oil',q:'2 tbsp',s:1}],
+      steps:['Boil the pasta in well-salted water; save a mug of the water.','Soften sliced garlic in olive oil without colouring it.','Add chopped tomato and simmer 12 minutes to a loose sauce.','Toss the pasta through with a splash of its water, then basil and cheese.'] },
+
+    { id:'l8', name:'Vegetable Khichdi', meal:'lunch', veg:true, time:'30 min', serves:2, pic:'dal', tags:['light','one-pot','high-fibre'],
+      ing:[{n:'rice',q:'¾ cup'},{n:'moong dal',q:'½ cup'},{n:'carrot',q:'1'},{n:'peas',q:'½ cup'},{n:'ghee',q:'1 tbsp'},{n:'cumin',q:'1 tsp',s:1},{n:'turmeric',q:'½ tsp',s:1}],
+      steps:['Rinse the rice and dal together until the water runs clear.','Sizzle cumin in ghee, then add the vegetables.','Add rice, dal, turmeric, salt and four cups of water.','Pressure-cook three whistles; stir in extra ghee before serving.'] },
+
+    { id:'l9', name:'Egg Fried Rice', meal:'lunch', veg:false, time:'20 min', serves:2, pic:'bowlRice', tags:['high-protein','quick','uses-leftovers'],
+      ing:[{n:'rice',q:'3 cups cooked'},{n:'eggs',q:'3'},{n:'spring onion',q:'3'},{n:'carrot',q:'1'},{n:'soy sauce',q:'2 tbsp'},{n:'oil',q:'2 tbsp',s:1}],
+      steps:['Use cold, day-old rice — fresh rice will turn to paste.','Scramble the eggs in a very hot wok and lift them out.','Stir-fry carrot and the white of the spring onion.','Add rice and soy sauce, return the egg, finish with the green tops.'] },
+
+    { id:'l10', name:'Chickpea Buddha Bowl', meal:'lunch', veg:true, time:'25 min', serves:2, pic:'buddhaBowl', tags:['high-protein','veg-forward','whole-grain'],
+      ing:[{n:'chickpeas',q:'1½ cups'},{n:'quinoa',q:'1 cup'},{n:'cucumber',q:'1'},{n:'tomato',q:'2'},{n:'yogurt',q:'½ cup'},{n:'lemon',q:'1'},{n:'olive oil',q:'1 tbsp',s:1}],
+      steps:['Cook the quinoa in two parts water until the grains uncurl.','Roast the chickpeas with oil and spices for 15 minutes.','Whisk yogurt with lemon, salt and a splash of water into a dressing.','Build the bowl in sections and spoon the dressing over.'] },
+
+    { id:'l11', name:'Palak Paneer with Roti', meal:'lunch', veg:true, time:'35 min', serves:3, pic:'greens', tags:['high-protein','veg-forward','iron-rich'],
+      ing:[{n:'spinach',q:'500 g'},{n:'paneer',q:'250 g'},{n:'onion',q:'1'},{n:'garlic',q:'4 cloves'},{n:'cream',q:'2 tbsp'},{n:'chapati',q:'to serve'},{n:'cumin',q:'1 tsp',s:1}],
+      steps:['Blanch the spinach two minutes, then shock it in cold water to hold the colour.','Blend to a coarse purée with green chilli.','Fry cumin, onion and garlic, then add the purée and simmer briefly.','Fold in the paneer and cream; do not boil it after this point.'] },
+
+    { id:'l12', name:'Tuna Salad Sandwich', meal:'lunch', veg:false, time:'10 min', serves:2, pic:'sandwich', tags:['high-protein','quick','no-cook'],
+      ing:[{n:'bread',q:'4 slices'},{n:'tuna',q:'1 tin'},{n:'mayonnaise',q:'2 tbsp'},{n:'onion',q:'½'},{n:'lettuce',q:'4 leaves'},{n:'lemon',q:'½'}],
+      steps:['Drain the tuna thoroughly, then flake it.','Mix with mayonnaise, finely diced onion, lemon and pepper.','Layer onto bread with lettuce and press together.'] },
+
+    /* -------------------------------- SNACKS ------------------------------- */
+    { id:'s1', name:'Roasted Makhana', meal:'snacks', veg:true, time:'10 min', serves:2, pic:'snackBowl', tags:['light','quick','high-fibre'],
+      ing:[{n:'makhana',q:'3 cups'},{n:'ghee',q:'1 tsp'},{n:'black pepper',q:'½ tsp',s:1},{n:'turmeric',q:'pinch',s:1}],
+      steps:['Melt the ghee in a wide pan over low heat.','Roast the makhana 8–10 minutes, tossing constantly, until audibly crisp.','Season while hot and cool completely before storing.'] },
+
+    { id:'s2', name:'Sprouts Chaat', meal:'snacks', veg:true, time:'10 min', serves:2, pic:'salad', tags:['high-protein','veg-forward','no-cook','high-fibre'],
+      ing:[{n:'sprouts',q:'2 cups'},{n:'onion',q:'1'},{n:'tomato',q:'1'},{n:'lemon',q:'1'},{n:'coriander',q:'handful'},{n:'chaat masala',q:'1 tsp',s:1}],
+      steps:['Steam the sprouts five minutes if you prefer them soft; skip for raw crunch.','Toss with finely diced onion and tomato.','Finish with lemon, chaat masala and coriander just before eating.'] },
+
+    { id:'s3', name:'Fruit and Nut Bowl', meal:'snacks', veg:true, time:'5 min', serves:1, pic:'fruit', tags:['veg-forward','no-cook','quick'],
+      ing:[{n:'apple',q:'1'},{n:'banana',q:'1'},{n:'almonds',q:'8'},{n:'walnuts',q:'4'},{n:'honey',q:'1 tsp'}],
+      steps:['Chop the fruit into bite-sized pieces.','Scatter the nuts over and trail honey across the top.'] },
+
+    { id:'s4', name:'Masala Corn', meal:'snacks', veg:true, time:'12 min', serves:2, pic:'snackBowl', tags:['veg-forward','quick'],
+      ing:[{n:'sweet corn',q:'2 cups'},{n:'butter',q:'1 tbsp'},{n:'lemon',q:'½'},{n:'chilli powder',q:'½ tsp',s:1},{n:'black pepper',q:'to taste',s:1}],
+      steps:['Boil or steam the corn until tender, then drain well.','Toss hot with butter so it melts through.','Season with lemon, chilli and pepper.'] },
+
+    { id:'s5', name:'Hummus with Veg Sticks', meal:'snacks', veg:true, time:'15 min', serves:3, pic:'dip', tags:['high-protein','veg-forward','high-fibre'],
+      ing:[{n:'chickpeas',q:'1½ cups'},{n:'sesame paste',q:'2 tbsp'},{n:'lemon',q:'1'},{n:'garlic',q:'2 cloves'},{n:'cucumber',q:'1'},{n:'carrot',q:'2'},{n:'olive oil',q:'2 tbsp',s:1}],
+      steps:['Blend chickpeas, sesame paste, lemon, garlic and salt until very smooth.','Loosen with ice water — that is what makes it fluffy, not more oil.','Cut the vegetables into sticks and serve alongside.'] },
+
+    { id:'s6', name:'Bhel Puri', meal:'snacks', veg:true, time:'10 min', serves:2, pic:'snackBowl', tags:['quick','no-cook'],
+      ing:[{n:'puffed rice',q:'4 cups'},{n:'onion',q:'1'},{n:'tomato',q:'1'},{n:'potato',q:'1 boiled'},{n:'tamarind chutney',q:'3 tbsp'},{n:'sev',q:'½ cup'},{n:'coriander',q:'handful'}],
+      steps:['Keep every component dry until the moment you serve.','Toss puffed rice with the chopped vegetables and chutney.','Top with sev and coriander and eat immediately, before it softens.'] },
+
+    { id:'s7', name:'Paneer Tikka Bites', meal:'snacks', veg:true, time:'25 min', serves:2, pic:'paneer', tags:['high-protein'],
+      ing:[{n:'paneer',q:'200 g'},{n:'capsicum',q:'1'},{n:'yogurt',q:'3 tbsp'},{n:'lemon',q:'½'},{n:'chilli powder',q:'1 tsp',s:1}],
+      steps:['Marinate paneer and capsicum in spiced yogurt for 20 minutes.','Thread onto skewers, or just spread on a hot pan.','Char on all sides and finish with lemon.'] },
+
+    { id:'s8', name:'Roasted Chana and Peanuts', meal:'snacks', veg:true, time:'10 min', serves:3, pic:'snackBowl', tags:['high-protein','high-fibre','budget'],
+      ing:[{n:'chickpeas',q:'1 cup roasted'},{n:'peanuts',q:'½ cup'},{n:'curry leaves',q:'10'},{n:'turmeric',q:'pinch',s:1},{n:'oil',q:'1 tsp',s:1}],
+      steps:['Toast the peanuts in a dry pan until the skins loosen.','Add curry leaves and roasted chana for a minute.','Season and cool before storing in a jar.'] },
+
+    { id:'s9', name:'Cucumber Mint Sandwich', meal:'snacks', veg:true, time:'8 min', serves:2, pic:'sandwich', tags:['light','no-cook','quick'],
+      ing:[{n:'bread',q:'4 slices'},{n:'cucumber',q:'1'},{n:'butter',q:'1 tbsp'},{n:'mint',q:'handful'},{n:'black pepper',q:'to taste',s:1}],
+      steps:['Slice the cucumber thin and salt it lightly; pat dry after five minutes.','Butter the bread right to the edges and scatter torn mint.','Layer, press, and cut off the crusts.'] },
+
+    { id:'s10', name:'Boiled Egg Chaat', meal:'snacks', veg:false, time:'15 min', serves:2, pic:'egg', tags:['high-protein','quick'],
+      ing:[{n:'eggs',q:'4'},{n:'onion',q:'1'},{n:'lemon',q:'½'},{n:'coriander',q:'handful'},{n:'chaat masala',q:'1 tsp',s:1}],
+      steps:['Boil the eggs nine minutes, then cool them in cold water.','Halve and arrange cut side up.','Scatter onion and coriander, then lemon and chaat masala.'] },
+
+    /* -------------------------------- DINNER ------------------------------- */
+    { id:'d1', name:'Jeera Aloo with Roti', meal:'dinner', veg:true, time:'25 min', serves:2, pic:'flatbread', tags:['comfort','quick'],
+      ing:[{n:'potato',q:'4'},{n:'wheat flour',q:'2 cups'},{n:'coriander',q:'handful'},{n:'green chilli',q:'1'},{n:'cumin',q:'1 tbsp',s:1},{n:'turmeric',q:'½ tsp',s:1},{n:'oil',q:'2 tbsp',s:1}],
+      steps:['Boil, cool and cube the potatoes so they hold their shape.','Sizzle cumin and chilli in hot oil until the seeds darken.','Toss in the potato with turmeric and salt; let a crust form.','Finish with coriander and serve with fresh roti.'] },
+
+    { id:'d2', name:'Butter Chicken', meal:'dinner', veg:false, time:'45 min', serves:3, pic:'chicken', tags:['high-protein','rich','comfort'],
+      ing:[{n:'chicken',q:'600 g'},{n:'tomato',q:'5'},{n:'butter',q:'3 tbsp'},{n:'cream',q:'¼ cup'},{n:'ginger',q:'1 inch'},{n:'garlic',q:'5 cloves'},{n:'garam masala',q:'1 tsp',s:1}],
+      steps:['Marinate the chicken in yogurt, ginger-garlic and spices for an hour.','Sear it hard in butter, then lift out while still slightly under.','Simmer tomato with ginger-garlic, blend smooth and strain.','Return everything with cream and a knob of butter; simmer ten minutes.'] },
+
+    { id:'d3', name:'Mixed Vegetable Stir Fry', meal:'dinner', veg:true, time:'18 min', serves:2, pic:'greens', tags:['veg-forward','quick','light'],
+      ing:[{n:'capsicum',q:'1'},{n:'carrot',q:'2'},{n:'beans',q:'12'},{n:'cabbage',q:'2 cups'},{n:'garlic',q:'4 cloves'},{n:'soy sauce',q:'2 tbsp'},{n:'oil',q:'1 tbsp',s:1}],
+      steps:['Cut everything to a similar size before the pan goes on.','Get the wok smoking hot, then add garlic for ten seconds only.','Add the hardest vegetables first, the softest last.','Splash in soy sauce off the heat so the vegetables stay crisp.'] },
+
+    { id:'d4', name:'Baked Salmon with Greens', meal:'dinner', veg:false, time:'25 min', serves:2, pic:'fish', tags:['high-protein','good-fats','veg-forward'],
+      ing:[{n:'salmon',q:'2 fillets'},{n:'broccoli',q:'1 head'},{n:'lemon',q:'1'},{n:'garlic',q:'3 cloves'},{n:'olive oil',q:'2 tbsp',s:1},{n:'black pepper',q:'to taste',s:1}],
+      steps:['Heat the oven to 200°C.','Rub the fillets with oil, garlic, lemon, salt and pepper.','Bake 12–14 minutes until the flesh just flakes.','Roast or steam the broccoli alongside and squeeze lemon over both.'] },
+
+    { id:'d5', name:'Home-Style Chicken Curry', meal:'dinner', veg:false, time:'45 min', serves:3, pic:'chicken', tags:['high-protein','comfort'],
+      ing:[{n:'chicken',q:'700 g'},{n:'onion',q:'3'},{n:'tomato',q:'2'},{n:'yogurt',q:'½ cup'},{n:'ginger',q:'1 inch'},{n:'garlic',q:'5 cloves'},{n:'garam masala',q:'1 tsp',s:1},{n:'oil',q:'3 tbsp',s:1}],
+      steps:['Brown the onion slowly and properly — it takes 12 minutes, not 4.','Add ginger-garlic, then tomato, and cook until the oil separates.','Lower the heat and whisk in the yogurt so it does not split.','Add the chicken, cover and simmer 25 minutes; rest before serving.'] },
+
+    { id:'d6', name:'Bhindi Masala', meal:'dinner', veg:true, time:'25 min', serves:2, pic:'greens', tags:['veg-forward','high-fibre'],
+      ing:[{n:'okra',q:'400 g'},{n:'onion',q:'2'},{n:'tomato',q:'1'},{n:'coriander',q:'handful'},{n:'turmeric',q:'½ tsp',s:1},{n:'chilli powder',q:'1 tsp',s:1},{n:'oil',q:'3 tbsp',s:1}],
+      steps:['Wash and dry the okra completely — any water makes it slimy.','Fry it alone on high heat until the edges char, then lift out.','Soften onion and tomato with the dry spices.','Return the okra, toss once and serve straight away.'] },
+
+    { id:'d7', name:'Soya Chunk Curry', meal:'dinner', veg:true, time:'30 min', serves:3, pic:'curry', tags:['high-protein','budget'],
+      ing:[{n:'soya chunks',q:'1½ cups'},{n:'onion',q:'2'},{n:'tomato',q:'3'},{n:'ginger',q:'1 inch'},{n:'garlic',q:'4 cloves'},{n:'garam masala',q:'1 tsp',s:1},{n:'oil',q:'2 tbsp',s:1}],
+      steps:['Soak the chunks in hot salted water for 10 minutes, then squeeze dry.','Build the usual onion–ginger–garlic–tomato masala.','Add the chunks with a cup of water and simmer 15 minutes.','They should drink the gravy — add water if it tightens too much.'] },
+
+    { id:'d8', name:'Red Lentil Soup', meal:'dinner', veg:true, time:'30 min', serves:3, pic:'soup', tags:['high-protein','light','one-pot'],
+      ing:[{n:'red lentils',q:'1 cup'},{n:'carrot',q:'2'},{n:'onion',q:'1'},{n:'garlic',q:'3 cloves'},{n:'lemon',q:'1'},{n:'cumin',q:'1 tsp',s:1},{n:'olive oil',q:'1 tbsp',s:1}],
+      steps:['Soften onion, carrot and garlic in oil with cumin.','Add the rinsed lentils and four cups of water.','Simmer 20 minutes until the lentils have completely broken down.','Blend if you want it smooth, and finish with plenty of lemon.'] },
+
+    { id:'d9', name:'Paneer Tikka Masala', meal:'dinner', veg:true, time:'40 min', serves:3, pic:'paneer', tags:['high-protein','rich'],
+      ing:[{n:'paneer',q:'300 g'},{n:'capsicum',q:'1'},{n:'onion',q:'2'},{n:'tomato',q:'4'},{n:'cream',q:'3 tbsp'},{n:'yogurt',q:'½ cup'},{n:'garam masala',q:'1 tsp',s:1}],
+      steps:['Marinate paneer and capsicum in spiced yogurt for 30 minutes.','Char them on a hot grill pan until spotted, then set aside.','Cook onion and tomato down and blend to a smooth gravy.','Return the paneer with cream and warm gently — no hard boil.'] },
+
+    { id:'d10', name:'Vegetable Hakka Noodles', meal:'dinner', veg:true, time:'20 min', serves:2, pic:'noodles', tags:['veg-forward','quick'],
+      ing:[{n:'noodles',q:'250 g'},{n:'cabbage',q:'2 cups'},{n:'carrot',q:'2'},{n:'capsicum',q:'1'},{n:'spring onion',q:'3'},{n:'soy sauce',q:'2 tbsp'},{n:'garlic',q:'4 cloves'},{n:'oil',q:'2 tbsp',s:1}],
+      steps:['Boil the noodles a minute short of the packet time; rinse cold and oil them.','Shred all the vegetables into long, thin strips.','Stir-fry garlic and vegetables on the highest heat you have.','Add the noodles and sauces, tossing rather than stirring.'] },
+
+    { id:'d11', name:'Baingan Bharta', meal:'dinner', veg:true, time:'40 min', serves:3, pic:'curry', tags:['veg-forward','high-fibre','smoky'],
+      ing:[{n:'eggplant',q:'1 large'},{n:'onion',q:'2'},{n:'tomato',q:'2'},{n:'garlic',q:'5 cloves'},{n:'green chilli',q:'2'},{n:'coriander',q:'handful'},{n:'oil',q:'2 tbsp',s:1}],
+      steps:['Rub the eggplant with oil and roast it directly over a flame until the skin blisters.','Rest it in a covered bowl, then peel and mash roughly.','Fry onion, garlic and chilli, then tomato until jammy.','Fold the eggplant in and cook 10 minutes so the smoke carries through.'] },
+
+    { id:'d12', name:'Kadhi with Rice', meal:'dinner', veg:true, time:'35 min', serves:3, pic:'dal', tags:['comfort','high-protein'],
+      ing:[{n:'yogurt',q:'1½ cups'},{n:'gram flour',q:'4 tbsp'},{n:'rice',q:'1 cup'},{n:'curry leaves',q:'10'},{n:'ginger',q:'1 inch'},{n:'cumin',q:'1 tsp',s:1},{n:'turmeric',q:'½ tsp',s:1}],
+      steps:['Whisk yogurt, gram flour, turmeric and three cups of water until no lumps remain.','Bring it to a boil stirring constantly, then drop to the barest simmer.','Cook 25 minutes — the raw taste of the flour needs that time to go.','Pour over a tempering of cumin, curry leaves and chilli.'] }
+  ];
+
+  /* ---------------------------------------------------------------------------
+     SHOP SECTIONS
+     Both lists group under these headings, in this order. CAT_HINTS decides
+     where an auto-added ingredient lands; an exact name match always beats a
+     loose one, so "beans" stays in Produce even though "kidney beans" would
+     also loosely match it.
+  ----------------------------------------------------------------------------*/
+  const CATEGORIES = ['Produce', 'Dairy & Eggs', 'Grains & Bakery', 'Protein', 'Pantry & Spices', 'Frozen', 'Other'];
+
+  const CAT_HINTS = {
+    Protein: ['chicken','mutton','salmon','tuna','fish','prawns','soya chunks','tofu','toor dal','moong dal','red lentils','chickpeas','kidney beans','peanut butter','almonds','peanuts','walnuts','cashews','sprouts','sesame paste'],
+    'Dairy & Eggs': ['milk','yogurt','paneer','butter','cheese','cream','ghee','eggs'],
+    'Grains & Bakery': ['rice','bread','pasta','oats','poha','semolina','wheat flour','gram flour','quinoa','noodles','chapati','idli batter','puffed rice','makhana','sev','flour'],
+    Frozen: ['frozen','ice cream','sweet corn'],
+    Produce: ['onion','tomato','potato','carrot','spinach','green beans','french beans','peas','capsicum','okra','eggplant','cabbage','lemon','banana','apple','avocado','cucumber','lettuce','coriander','mint','basil','ginger','garlic','green chilli','curry leaves','spring onion','broccoli','coconut','mushroom','beans'],
+    'Pantry & Spices': ['oil','salt','turmeric','cumin','mustard seeds','garam masala','chilli powder','chilli flakes','chaat masala','black pepper','soy sauce','tamarind chutney','honey','chia seeds','mayonnaise','bay leaf','cinnamon','vinegar','sugar','tea','coffee']
+  };
+
+  /* Which of the two grocery lists a new item joins by default.
+     'basics' = the things you buy every week; 'extras' = this week only,
+     where ticking an item removes it from the list. */
+  const GROCERY_LISTS = [
+    { key:'basics', label:'Basics',  hue:'blue',  note:'The weekly regulars. Tick as you pick them up; they stay on the list.' },
+    { key:'extras', label:'Extras',  hue:'pink',  note:'One-offs for this week. Tick an item and it comes straight off the list.' }
+  ];
+
+  /* ---------------------------------------------------------------------------
+     SYNONYMS
+     Left side is what someone might type; right side is the name the recipes
+     use. Add a line whenever a dish claims you're missing something you have.
+  ----------------------------------------------------------------------------*/
+  const SYNONYMS = {
+    curd:'yogurt', dahi:'yogurt', yoghurt:'yogurt',
+    roti:'chapati', chapatti:'chapati', phulka:'chapati', atta:'wheat flour',
+    'bell pepper':'capsicum', 'green pepper':'capsicum',
+    brinjal:'eggplant', aubergine:'eggplant',
+    bhindi:'okra', 'lady finger':'okra', 'ladies finger':'okra',
+    cilantro:'coriander', dhania:'coriander', pudina:'mint',
+    scallion:'spring onion', 'green onion':'spring onion',
+    garbanzo:'chickpeas', chana:'chickpeas', 'kabuli chana':'chickpeas',
+    rajma:'kidney beans',
+    arhar:'toor dal', tuvar:'toor dal', 'tur dal':'toor dal', 'arhar dal':'toor dal',
+    'masoor dal':'red lentils', masoor:'red lentils', lentil:'red lentils',
+    moong:'moong dal', 'mung dal':'moong dal',
+    aloo:'potato', pyaz:'onion', palak:'spinach', gajar:'carrot',
+    besan:'gram flour', sooji:'semolina', rava:'semolina', suji:'semolina',
+    'cottage cheese':'paneer', 'flattened rice':'poha',
+    'fox nuts':'makhana', 'lotus seeds':'makhana', 'murmura':'puffed rice',
+    tahini:'sesame paste', 'til paste':'sesame paste',
+    'refined oil':'oil', 'sunflower oil':'oil', 'vegetable oil':'oil', 'mustard oil':'oil',
+    jeera:'cumin', haldi:'turmeric', rai:'mustard seeds',
+    'chicken breast':'chicken', 'chicken thigh':'chicken',
+    'brown rice':'rice', 'basmati rice':'rice', 'white rice':'rice',
+    'whole wheat bread':'bread', 'brown bread':'bread',
+    peanut:'peanuts', groundnut:'peanuts', corn:'sweet corn'
+  };
+
+  /* Stripped before matching, so "fresh coriander" still finds "coriander". */
+  const FILLER_WORDS = ['fresh','chopped','sliced','large','small','whole','dried','powder','raw','cooked','tin','tinned','boiled','roasted'];
+
+  /* ---------------------------------------------------------------------------
+     ONE-TAP SUGGESTIONS — the chips under each add bar.
+  ----------------------------------------------------------------------------*/
+  const QUICK_GROCERY = ['Milk','Eggs','Bread','Tomatoes','Onions','Potatoes','Bananas','Spinach','Yogurt','Paneer','Rice','Toor dal','Chicken','Olive oil','Coffee','Oats'];
+  const QUICK_PANTRY  = ['Rice','Wheat flour','Toor dal','Chickpeas','Onion','Potato','Tomato','Eggs','Milk','Yogurt','Paneer','Oats','Poha','Pasta','Garlic','Ginger','Carrot','Spinach','Peas','Bread'];
+
+  /* ---------------------------------------------------------------------------
+     HABIT TRACKER — [key, label, hue]. Add or remove rows freely; the grid
+     and the "habits kept" score resize themselves.
+  ----------------------------------------------------------------------------*/
+  const HABITS = [
+    ['water', 'Eight glasses of water',            'blue'],
+    ['veg',   'Vegetables or fruit at every meal', 'green'],
+    ['move',  'Thirty minutes of movement',        'pink'],
+    ['home',  'Cooked at home',                    'yellow'],
+    ['late',  'No eating after 9 pm',              'purple']
+  ];
+
+  return {
+    DAYS, MEALS, MEAL_HUE, TAGS, RECIPES, CATEGORIES, CAT_HINTS,
+    GROCERY_LISTS, SYNONYMS, FILLER_WORDS, QUICK_GROCERY, QUICK_PANTRY, HABITS
+  };
+})();
+</script>
+<script>
+/* =============================================================================
+   Kitchen Ledger — PICTURES
+   =============================================================================
+   Hand-drawn food illustrations, as inline SVG. No image files, no network —
+   the app stays a folder you can open from disk or a USB stick.
+
+   Every drawing is on a 120 × 90 canvas and uses the shared food palette
+   below, so the whole set looks like one hand made it. The tile behind each
+   drawing stays light in dark mode too, the way a photograph would.
+
+   TO ADD A DRAWING
+     1. Add a function to SHAPES, keyed by name, returning SVG markup.
+     2. Reference it from a recipe's `pic` field in data.js.
+     If a recipe has no `pic`, guess() picks one from its ingredients.
+
+   Usage:  KL_ART.picture('dal')            → <svg>…</svg>
+           KL_ART.picture(KL_ART.guess(r))  → same, chosen automatically
+============================================================================= */
+
+window.KL_ART = (function () {
+  'use strict';
+
+  /* The food palette. Fixed, not themed — tomatoes are red in the dark too. */
+  const C = {
+    ink:    '#2A2622',   // outlines
+    cream:  '#FFF3DC',   // rice, dough, bread
+    yolk:   '#F6B93B',   // dal, yolk, butter
+    tomato: '#E4573D',   // tomato, chilli, curry
+    leaf:   '#4CA85C',   // greens
+    leafDk: '#3A8A4A',
+    plate:  '#FFFFFF',
+    bowl:   '#7FB3D9',   // crockery
+    bowlDk: '#5C93BC',
+    brown:  '#B87543',   // roti, toast, chicken
+    brownDk:'#9A5C33',
+    pink:   '#F19AB8',
+    purple: '#A97BD8',
+    milk:   '#FDF7EF',
+    steam:  '#FFFFFF'
+  };
+
+  const steam = (x, y) =>
+    `<path d="M${x} ${y}c-4-6 4-9 0-15" stroke="${C.steam}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>`;
+
+  /* A generic bowl, filled with whatever colour the dish calls for. */
+  const bowl = fill => `
+    <path d="M18 44h84c0 22-19 34-42 34S18 66 18 44Z" fill="${C.bowl}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M22 45h76c-2 8-6 13-11 16H33c-5-3-9-8-11-16Z" fill="${fill}"/>
+    <ellipse cx="60" cy="44" rx="42" ry="8" fill="${fill}" stroke="${C.ink}" stroke-width="3"/>`;
+
+  const SHAPES = {
+
+    /* A bowl of rice, poha or pulao. */
+    bowlRice: () => `
+      ${steam(50, 28)}${steam(70, 24)}
+      ${bowl(C.cream)}
+      <circle cx="48" cy="42" r="3" fill="${C.leaf}"/>
+      <circle cx="66" cy="45" r="3" fill="${C.tomato}"/>
+      <circle cx="58" cy="38" r="2.5" fill="${C.yolk}"/>
+      <path d="M18 68c10 8 26 10 42 10s32-2 42-10" stroke="${C.bowlDk}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+
+    /* Dal or kadhi — yellow, with a tempering slick. */
+    dal: () => `
+      ${steam(52, 26)}${steam(72, 30)}
+      ${bowl(C.yolk)}
+      <circle cx="52" cy="42" r="2.5" fill="${C.tomato}"/>
+      <circle cx="64" cy="46" r="2" fill="${C.ink}" opacity=".55"/>
+      <circle cx="72" cy="41" r="2" fill="${C.tomato}"/>
+      <path d="M42 40c6-3 14-3 20 0" stroke="${C.brownDk}" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>`,
+
+    /* A curry, served in a karahi with handles. */
+    curry: () => `
+      ${steam(56, 24)}
+      <path d="M14 46h92c0 20-18 32-46 32S14 66 14 46Z" fill="${C.tomato}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="60" cy="46" rx="46" ry="9" fill="#EF6B52" stroke="${C.ink}" stroke-width="3"/>
+      <circle cx="48" cy="44" r="4" fill="${C.cream}"/>
+      <circle cx="70" cy="47" r="3.5" fill="${C.cream}"/>
+      <circle cx="60" cy="41" r="3" fill="${C.leaf}"/>
+      <path d="M8 50c-4 4-2 10 4 11M112 50c4 4 2 10-4 11" stroke="${C.ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+
+    /* A fried egg on a plate. */
+    egg: () => `
+      <ellipse cx="60" cy="58" rx="46" ry="22" fill="${C.plate}" stroke="${C.ink}" stroke-width="3"/>
+      <path d="M36 54c-6-10 4-20 14-17 6-10 22-8 24 2 10 0 14 10 8 16-4 9-42 10-46-1Z" fill="${C.milk}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="60" cy="52" r="9" fill="${C.yolk}" stroke="${C.ink}" stroke-width="2.5"/>
+      <circle cx="57" cy="49" r="2.5" fill="#FFD98A"/>`,
+
+    /* Toast with a topping. */
+    toast: () => `
+      <path d="M28 32c0-8 8-14 32-14s32 6 32 14v34c0 6-6 10-32 10s-32-4-32-10V32Z" fill="${C.brown}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M34 34c0-5 8-9 26-9s26 4 26 9v8c0 4-8 7-26 7s-26-3-26-7v-8Z" fill="${C.leaf}" stroke="${C.ink}" stroke-width="2.5"/>
+      <circle cx="48" cy="38" r="3" fill="${C.leafDk}"/>
+      <circle cx="62" cy="41" r="3" fill="${C.leafDk}"/>
+      <circle cx="74" cy="37" r="3" fill="${C.tomato}"/>`,
+
+    /* A pancake or chilla stack. */
+    pancake: () => `
+      <ellipse cx="60" cy="62" rx="42" ry="14" fill="${C.brown}" stroke="${C.ink}" stroke-width="3"/>
+      <ellipse cx="60" cy="52" rx="40" ry="13" fill="#D08D55" stroke="${C.ink}" stroke-width="3"/>
+      <ellipse cx="60" cy="42" rx="38" ry="12" fill="${C.brown}" stroke="${C.ink}" stroke-width="3"/>
+      <path d="M40 38c8-4 24-4 34 1" stroke="${C.brownDk}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M60 30c0-6 8-6 8-12" stroke="${C.yolk}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+
+    /* Rotis / idlis, stacked on a plate. */
+    flatbread: () => `
+      <ellipse cx="60" cy="66" rx="44" ry="14" fill="${C.plate}" stroke="${C.ink}" stroke-width="3"/>
+      <ellipse cx="60" cy="56" rx="34" ry="12" fill="${C.cream}" stroke="${C.ink}" stroke-width="3"/>
+      <ellipse cx="58" cy="44" rx="32" ry="11" fill="#FFE9C4" stroke="${C.ink}" stroke-width="3"/>
+      <circle cx="48" cy="42" r="2.5" fill="${C.brownDk}" opacity=".6"/>
+      <circle cx="64" cy="46" r="2" fill="${C.brownDk}" opacity=".6"/>
+      <circle cx="70" cy="40" r="2.5" fill="${C.brownDk}" opacity=".6"/>`,
+
+    /* A leafy salad. */
+    salad: () => `
+      ${bowl(C.leaf)}
+      <circle cx="44" cy="41" r="7" fill="${C.leafDk}" stroke="${C.ink}" stroke-width="2"/>
+      <circle cx="62" cy="38" r="8" fill="#63C173" stroke="${C.ink}" stroke-width="2"/>
+      <circle cx="78" cy="42" r="6" fill="${C.leafDk}" stroke="${C.ink}" stroke-width="2"/>
+      <circle cx="54" cy="45" r="5" fill="${C.tomato}" stroke="${C.ink}" stroke-width="2"/>
+      <circle cx="70" cy="47" r="4" fill="${C.tomato}" stroke="${C.ink}" stroke-width="2"/>`,
+
+    /* Cooked greens — spinach, bhindi, a stir fry. */
+    greens: () => `
+      ${bowl(C.leafDk)}
+      <path d="M40 44c0-8 8-12 14-8 2-8 14-8 16 0 8-2 12 6 8 12" fill="${C.leaf}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M46 42c4-3 10-3 14 0M62 46c4-3 8-3 12-1" stroke="${C.leafDk}" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="76" cy="44" r="3" fill="${C.tomato}"/>`,
+
+    /* Noodles or pasta, with chopsticks. */
+    noodles: () => `
+      ${bowl(C.yolk)}
+      <path d="M36 44c6-6 12 4 18-2s12 4 18-2 10 3 14-1" stroke="${C.cream}" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M38 50c6-6 12 4 18-2s12 4 18-2" stroke="${C.cream}" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="50" cy="42" r="3" fill="${C.leaf}"/>
+      <circle cx="72" cy="45" r="3" fill="${C.tomato}"/>
+      <path d="M74 20 96 40M82 16 102 36" stroke="${C.brown}" stroke-width="3.5" stroke-linecap="round"/>`,
+
+    /* A stacked sandwich. */
+    sandwich: () => `
+      <path d="M20 54 60 30l40 24-40 22-40-22Z" fill="${C.cream}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M24 48 60 28l36 20" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M26 56c12 2 22 6 34 6s22-4 34-6" stroke="${C.leaf}" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M28 62c12 2 20 5 32 5s20-3 32-5" stroke="${C.tomato}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+
+    /* A rolled wrap, cut on the diagonal. */
+    wrap: () => `
+      <path d="M34 74 62 18c8 2 14 6 18 12L54 78c-8-1-15-2-20-4Z" fill="${C.cream}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M62 18c8 2 14 6 18 12l-8 4c-4-6-8-10-14-12l4-4Z" fill="#FFE9C4" stroke="${C.ink}" stroke-width="2.5"/>
+      <circle cx="56" cy="40" r="4" fill="${C.leaf}"/>
+      <circle cx="50" cy="54" r="4" fill="${C.tomato}"/>
+      <circle cx="46" cy="66" r="3.5" fill="${C.yolk}"/>`,
+
+    /* A smoothie in a tall glass. */
+    smoothie: () => `
+      <path d="M40 22h40l-5 54c-1 5-6 8-15 8s-14-3-15-8L40 22Z" fill="${C.pink}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M42 32h36l-2 16H44l-2-16Z" fill="#F7B9CE"/>
+      <rect x="36" y="16" width="48" height="8" rx="4" fill="${C.plate}" stroke="${C.ink}" stroke-width="3"/>
+      <path d="M72 16 84 4" stroke="${C.purple}" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="54" cy="42" r="3" fill="${C.plate}" opacity=".7"/>`,
+
+    /* Fruit — apple and banana. */
+    fruit: () => `
+      <path d="M44 40c-10 0-16 8-14 18 2 12 10 20 18 20 4 0 6-2 10-2s6 2 10 2c8 0 16-8 18-20 2-10-4-18-14-18-6 0-8 3-14 3s-8-3-14-3Z" fill="${C.tomato}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M60 38c0-8 4-12 10-14" stroke="${C.brownDk}" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M62 30c6-8 16-8 20-4-2 8-12 10-20 4Z" fill="${C.leaf}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M16 46c14-6 26 0 30 12-12 8-26 2-30-12Z" fill="${C.yolk}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>`,
+
+    /* A little bowl of nibbles — makhana, chana, bhel. */
+    snackBowl: () => `
+      <path d="M26 48h68c0 18-15 28-34 28S26 66 26 48Z" fill="${C.bowl}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="60" cy="48" rx="34" ry="7" fill="${C.cream}" stroke="${C.ink}" stroke-width="3"/>
+      <circle cx="46" cy="40" r="6" fill="${C.cream}" stroke="${C.ink}" stroke-width="2.5"/>
+      <circle cx="60" cy="36" r="7" fill="#FFE9C4" stroke="${C.ink}" stroke-width="2.5"/>
+      <circle cx="74" cy="41" r="6" fill="${C.cream}" stroke="${C.ink}" stroke-width="2.5"/>
+      <circle cx="53" cy="45" r="4" fill="${C.yolk}" stroke="${C.ink}" stroke-width="2"/>
+      <circle cx="68" cy="46" r="4" fill="${C.yolk}" stroke="${C.ink}" stroke-width="2"/>`,
+
+    /* A dip with vegetable sticks. */
+    dip: () => `
+      <path d="M30 50h48c0 16-12 24-24 24S30 66 30 50Z" fill="${C.cream}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="54" cy="50" rx="24" ry="6" fill="#FFE9C4" stroke="${C.ink}" stroke-width="3"/>
+      <path d="M82 66 96 22M90 68l12-40" stroke="${C.tomato}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M74 68 82 26" stroke="${C.leaf}" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="50" cy="48" r="2.5" fill="${C.leafDk}"/>`,
+
+    /* A divided grain bowl. */
+    buddhaBowl: () => `
+      ${bowl(C.milk)}
+      <path d="M22 44h38v18c-16 0-30-7-38-18Z" fill="${C.yolk}"/>
+      <path d="M60 44h38c-8 11-22 18-38 18V44Z" fill="${C.leaf}"/>
+      <ellipse cx="60" cy="44" rx="42" ry="8" fill="none" stroke="${C.ink}" stroke-width="3"/>
+      <circle cx="44" cy="52" r="4" fill="${C.tomato}" stroke="${C.ink}" stroke-width="2"/>
+      <circle cx="78" cy="52" r="4" fill="${C.purple}" stroke="${C.ink}" stroke-width="2"/>`,
+
+    /* Paneer or tofu cubes on a skewer. */
+    paneer: () => `
+      <path d="M18 66 102 30" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>
+      <rect x="30" y="46" width="20" height="20" rx="3" transform="rotate(-23 40 56)" fill="${C.cream}" stroke="${C.ink}" stroke-width="3"/>
+      <rect x="52" y="38" width="18" height="18" rx="3" transform="rotate(-23 61 47)" fill="${C.leaf}" stroke="${C.ink}" stroke-width="3"/>
+      <rect x="72" y="30" width="20" height="20" rx="3" transform="rotate(-23 82 40)" fill="${C.cream}" stroke="${C.ink}" stroke-width="3"/>
+      <path d="M34 58c4-3 8-4 12-3M76 42c4-3 8-4 12-3" stroke="${C.brownDk}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>`,
+
+    /* A whole fish with a lemon wedge. */
+    fish: () => `
+      <path d="M20 50c14-18 42-22 60-8 6-8 14-12 22-12-4 8-4 14 0 20-4 6-4 12 0 20-8 0-16-4-22-12-18 14-46 10-60-8Z" fill="${C.pink}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="36" cy="46" r="3.5" fill="${C.ink}"/>
+      <path d="M52 40c6 6 6 14 0 20" stroke="${C.ink}" stroke-width="2.5" fill="none" opacity=".5"/>
+      <path d="M96 62a10 10 0 0 1 10 10H96V62Z" fill="${C.yolk}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>`,
+
+    /* A drumstick. */
+    chicken: () => `
+      <path d="M46 62c-12-12-6-32 10-38s32 2 34 18c2 12-6 22-16 24l-10 12c-4 5-12 5-16 1s-4-11 0-15l-2-2Z" fill="${C.brown}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M34 68c-5-4-12-3-15 2-3 6 1 12 7 12 1 6 8 9 13 5" fill="${C.milk}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M58 34c8-4 18-2 22 6" stroke="${C.brownDk}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+
+    /* Soup, with a spoon. */
+    soup: () => `
+      ${steam(50, 26)}${steam(68, 22)}
+      <ellipse cx="60" cy="56" rx="46" ry="20" fill="${C.plate}" stroke="${C.ink}" stroke-width="3"/>
+      <ellipse cx="60" cy="53" rx="34" ry="14" fill="${C.tomato}" stroke="${C.ink}" stroke-width="3"/>
+      <circle cx="52" cy="50" r="3" fill="${C.yolk}"/>
+      <circle cx="66" cy="55" r="3" fill="${C.leaf}"/>
+      <path d="M88 40c8 0 10 8 4 12l-14 10" stroke="${C.ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+
+    /* A cup of chai or coffee. */
+    tea: () => `
+      ${steam(52, 28)}${steam(66, 24)}
+      <path d="M30 40h50v22c0 8-8 14-25 14s-25-6-25-14V40Z" fill="${C.plate}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="55" cy="40" rx="25" ry="7" fill="${C.brown}" stroke="${C.ink}" stroke-width="3"/>
+      <path d="M80 46h8a10 10 0 0 1 0 20h-8" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="55" cy="80" rx="36" ry="6" fill="${C.plate}" stroke="${C.ink}" stroke-width="3"/>`
+  };
+
+  /* ---------------------------------------------------------------------------
+     SCENES
+     Wide banner illustrations, 320 × 90, one per tab. Drawn rather than
+     photographed so the app stays a single folder with no downloads.
+  ----------------------------------------------------------------------------*/
+  const SCENES = {
+
+    /* Ocean — horizon, sun, layered waves. */
+    ocean: () => `
+      <defs>
+        <linearGradient id="klSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8FD4F2"/><stop offset="1" stop-color="#D9F2FB"/>
+        </linearGradient>
+        <linearGradient id="klSea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2E86C8"/><stop offset="1" stop-color="#1B5E96"/>
+        </linearGradient>
+      </defs>
+      <rect width="320" height="90" fill="url(#klSky)"/>
+      <circle cx="256" cy="30" r="15" fill="#FFD98A"/>
+      <path d="M0 46h320v44H0z" fill="url(#klSea)"/>
+      <path d="M0 46c26 0 26 6 52 6s26-6 52-6 26 6 52 6 26-6 52-6 26 6 52 6 26-6 60-6v8H0Z" fill="#3E9AD6" opacity=".85"/>
+      <path d="M0 62c22 0 22 5 44 5s22-5 44-5 22 5 44 5 22-5 44-5 22 5 44 5 22-5 50-5v6H0Z" fill="#57ACE0" opacity=".5"/>
+      <path d="M0 76c22 0 22 4 44 4s22-4 44-4 22 4 44 4 22-4 44-4 22 4 44 4 22-4 50-4v14H0Z" fill="#8FD0EE" opacity=".45"/>
+      <path d="M246 43c8 0 12-4 20-4M262 37c6 0 8-3 14-3" stroke="#FFF" stroke-width="2" stroke-linecap="round" opacity=".7" fill="none"/>
+      <ellipse cx="60" cy="24" rx="22" ry="7" fill="#FFF" opacity=".65"/>
+      <ellipse cx="86" cy="20" rx="14" ry="5" fill="#FFF" opacity=".55"/>`,
+
+    /* Plants — a windowsill herb garden. */
+    plants: () => `
+      <defs>
+        <linearGradient id="klWall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#EAF6E9"/><stop offset="1" stop-color="#CFE9D3"/>
+        </linearGradient>
+      </defs>
+      <rect width="320" height="90" fill="url(#klWall)"/>
+      <rect y="74" width="320" height="16" fill="#C08A5A"/>
+      <rect y="74" width="320" height="4" fill="#D8A473"/>
+
+      <path d="M52 74c-16-4-26-16-24-30 12-2 24 6 28 18" fill="#4CA85C"/>
+      <path d="M52 74c16-6 24-20 20-34-12 0-24 10-26 22" fill="#67C078"/>
+      <path d="M52 74V40" stroke="#2F7A3C" stroke-width="3" stroke-linecap="round"/>
+      <path d="M38 74h30l-4 14H42l-4-14Z" fill="#E0714A"/>
+
+      <path d="M140 74c-14-6-20-20-14-32 10 2 18 12 18 22" fill="#5BB46A"/>
+      <path d="M140 74c14-8 18-24 10-34-10 4-16 16-14 26" fill="#7FCB8C"/>
+      <path d="M140 74V44" stroke="#2F7A3C" stroke-width="3" stroke-linecap="round"/>
+      <path d="M126 74h28l-3 14h-22l-3-14Z" fill="#8FB6D8"/>
+
+      <circle cx="236" cy="46" r="9" fill="#67C078"/><circle cx="250" cy="40" r="8" fill="#4CA85C"/>
+      <circle cx="248" cy="54" r="9" fill="#7FCB8C"/><circle cx="262" cy="50" r="7" fill="#4CA85C"/>
+      <path d="M248 74V52" stroke="#2F7A3C" stroke-width="3" stroke-linecap="round"/>
+      <path d="M232 74h32l-4 14h-24l-4-14Z" fill="#E8B44C"/>
+
+      <path d="M300 74c-10-4-14-14-10-24 8 2 14 10 14 18" fill="#5BB46A"/>
+      <path d="M300 74V54" stroke="#2F7A3C" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M290 74h20l-3 14h-14l-3-14Z" fill="#B58AD8"/>
+
+      <circle cx="196" cy="26" r="10" fill="#FFD98A" opacity=".8"/>`,
+
+    /* Market — the grocery run. */
+    market: () => `
+      <rect width="320" height="90" fill="#FFF3D9"/>
+      <path d="M0 66h320v24H0z" fill="#F2DCB0"/>
+      <path d="M20 30h60l30 40H20z" fill="#E0714A"/><path d="M20 30h60l4 40H20z" fill="#EC8A63"/>
+      <path d="M120 38h60l26 32h-86z" fill="#5BB46A"/><path d="M120 38h60l4 32h-64z" fill="#7FCB8C"/>
+      <path d="M216 44h56l22 26h-78z" fill="#5B93D8"/><path d="M216 44h56l4 26h-60z" fill="#7FAEE8"/>
+      <circle cx="44" cy="20" r="9" fill="#E8B44C"/><circle cx="62" cy="16" r="7" fill="#F2C76B"/>
+      <circle cx="146" cy="26" r="8" fill="#D8556F"/><circle cx="162" cy="22" r="6" fill="#E87F93"/>
+      <circle cx="242" cy="32" r="8" fill="#B58AD8"/><circle cx="258" cy="28" r="6" fill="#C9A6E4"/>`,
+
+    /* Kitchen — shelves and jars. */
+    shelf: () => `
+      <rect width="320" height="90" fill="#F0EAF8"/>
+      <rect y="42" width="320" height="6" fill="#C08A5A"/><rect y="84" width="320" height="6" fill="#C08A5A"/>
+      <rect x="24" y="14" width="26" height="28" rx="4" fill="#7FCB8C" stroke="#2F7A3C" stroke-width="2"/>
+      <rect x="60" y="8" width="24" height="34" rx="4" fill="#F2C76B" stroke="#B58024" stroke-width="2"/>
+      <rect x="94" y="18" width="28" height="24" rx="4" fill="#EC8A63" stroke="#B4522C" stroke-width="2"/>
+      <rect x="132" y="10" width="22" height="32" rx="4" fill="#7FAEE8" stroke="#3A6DAF" stroke-width="2"/>
+      <rect x="164" y="16" width="30" height="26" rx="4" fill="#C9A6E4" stroke="#7B45D8" stroke-width="2"/>
+      <rect x="204" y="8" width="24" height="34" rx="4" fill="#F2A9C4" stroke="#C4406E" stroke-width="2"/>
+      <rect x="238" y="18" width="26" height="24" rx="4" fill="#8FD4CF" stroke="#2C8B84" stroke-width="2"/>
+      <rect x="274" y="12" width="24" height="30" rx="4" fill="#F2C76B" stroke="#B58024" stroke-width="2"/>
+      <rect x="30" y="56" width="30" height="28" rx="4" fill="#EC8A63" stroke="#B4522C" stroke-width="2"/>
+      <rect x="72" y="52" width="24" height="32" rx="4" fill="#7FCB8C" stroke="#2F7A3C" stroke-width="2"/>
+      <rect x="108" y="60" width="28" height="24" rx="4" fill="#7FAEE8" stroke="#3A6DAF" stroke-width="2"/>
+      <rect x="150" y="54" width="26" height="30" rx="4" fill="#F2A9C4" stroke="#C4406E" stroke-width="2"/>
+      <rect x="190" y="58" width="30" height="26" rx="4" fill="#C9A6E4" stroke="#7B45D8" stroke-width="2"/>
+      <rect x="234" y="52" width="24" height="32" rx="4" fill="#8FD4CF" stroke="#2C8B84" stroke-width="2"/>
+      <rect x="272" y="60" width="28" height="24" rx="4" fill="#F2C76B" stroke="#B58024" stroke-width="2"/>`,
+
+    /* Stove — something on the hob. */
+    stove: () => `
+      <rect width="320" height="90" fill="#FFE8F0"/>
+      <path d="M0 72h320v18H0z" fill="#F2C9D8"/>
+      <path d="M104 34h112c0 26-24 40-56 40s-56-14-56-40Z" fill="#D8556F" stroke="#9E2B45" stroke-width="3"/>
+      <ellipse cx="160" cy="34" rx="56" ry="10" fill="#E87F93" stroke="#9E2B45" stroke-width="3"/>
+      <path d="M96 40c-8 2-10 12-2 16M224 40c8 2 10 12 2 16" stroke="#9E2B45" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M150 22c-6-8 6-12 0-20M172 20c-6-8 6-12 0-18M132 24c-5-6 5-10 0-16" stroke="#FFF" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>
+      <circle cx="42" cy="58" r="16" fill="#F2C76B"/><circle cx="42" cy="58" r="8" fill="#E8A93C"/>
+      <circle cx="280" cy="58" r="16" fill="#7FCB8C"/><circle cx="280" cy="58" r="8" fill="#4CA85C"/>`,
+
+    /* Recipe book — open pages. */
+    book: () => `
+      <rect width="320" height="90" fill="#F1ECFF"/>
+      <path d="M160 22c-24-10-52-12-72-8v58c20-4 48-2 72 8 24-10 52-12 72-8V14c-20-4-48-2-72 8Z" fill="#FFF" stroke="#7B45D8" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M160 22v58" stroke="#7B45D8" stroke-width="3"/>
+      <path d="M104 34h40M104 44h36M104 54h40M180 34h40M180 44h36M180 54h40" stroke="#C9A6E4" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="52" cy="30" r="10" fill="#F2C76B"/><circle cx="272" cy="62" r="12" fill="#7FCB8C"/>
+      <circle cx="286" cy="26" r="8" fill="#F2A9C4"/><circle cx="38" cy="66" r="8" fill="#7FAEE8"/>`
+  };
+
+  /** A wide banner illustration by name. */
+  function scene(name) {
+    const draw = SCENES[name] || SCENES.ocean;
+    return '<svg class="scene-svg" viewBox="0 0 320 90" preserveAspectRatio="xMidYMid slice" role="presentation" aria-hidden="true">' + draw() + '</svg>';
+  }
+
+  /* ---------------------------------------------------------------------------
+     Choosing a picture when a recipe doesn't name one.
+     First ingredient keyword to match wins, so the list is ordered from most
+     to least distinctive.
+  ----------------------------------------------------------------------------*/
+  const GUESSES = [
+    ['fish',       ['salmon','fish','tuna','prawns']],
+    ['chicken',    ['chicken','mutton']],
+    ['egg',        ['eggs']],
+    ['paneer',     ['paneer','tofu']],
+    ['noodles',    ['noodles','pasta']],
+    ['sandwich',   ['bread']],
+    ['smoothie',   ['milk','peanut butter']],
+    ['dal',        ['toor dal','moong dal','red lentils','gram flour']],
+    ['salad',      ['lettuce','cucumber','sprouts']],
+    ['greens',     ['spinach','cabbage','okra','broccoli','capsicum']],
+    ['fruit',      ['banana','apple']],
+    ['flatbread',  ['wheat flour','chapati','idli batter']],
+    ['bowlRice',   ['rice','poha','semolina','quinoa']],
+    ['curry',      ['chickpeas','kidney beans','soya chunks','eggplant']],
+    ['snackBowl',  ['makhana','puffed rice','peanuts']]
+  ];
+
+  function guess(recipe) {
+    if (recipe.pic && SHAPES[recipe.pic]) return recipe.pic;
+    const names = (recipe.ing || []).map(i => String(i.n).toLowerCase());
+    for (const [pic, keys] of GUESSES) {
+      if (keys.some(k => names.some(n => n.includes(k)))) return pic;
+    }
+    return recipe.meal === 'snacks' ? 'snackBowl' : 'bowlRice';
+  }
+
+  /** Return one drawing as an <svg> string. Unknown names fall back safely. */
+  function picture(name) {
+    const draw = SHAPES[name] || SHAPES.bowlRice;
+    return '<svg class="pic-svg" viewBox="0 0 120 90" role="presentation" aria-hidden="true">' + draw() + '</svg>';
+  }
+
+  return { picture, guess, scene, names: () => Object.keys(SHAPES), scenes: () => Object.keys(SCENES), palette: C };
+})();
+</script>
+<script>
+/* =============================================================================
+   Kitchen Ledger — KITCHEN RADIO
+   =============================================================================
+   Music while you cook, with nothing to download.
+
+   Two sources:
+     • Built-in moods, generated live with the Web Audio API — soft chord pads
+       with a slow arpeggio over them. No audio files, so they work offline and
+       never end.
+     • Your own tracks, picked from disk. They stay on your machine; the app
+       reads them through an object URL and nothing is uploaded anywhere.
+       Browsers can't remember file handles between visits, so re-pick them
+       after a reload.
+
+   Audio can only start from a real click — browsers block it otherwise — so
+   everything here hangs off the play button.
+
+   TO ADD A MOOD: add an entry to MOODS. `scale` is semitone offsets from the
+   root, `chords` are root offsets, `bpm` sets the arpeggio speed.
+============================================================================= */
+
+window.KL_MUSIC = (function () {
+  'use strict';
+
+  const MOODS = [
+    { id:'morning', name:'Morning Prep', hue:'yellow', note:'Bright and awake — for chopping at 7am.',
+      root:293.66, scale:[0,2,4,7,9], chords:[0,5,7,5], bpm:96,  wave:'triangle' },
+    { id:'simmer',  name:'Simmer',       hue:'green',  note:'Slow and warm, for something on a low flame.',
+      root:220.00, scale:[0,3,5,7,10], chords:[0,-2,3,5], bpm:64, wave:'sine' },
+    { id:'dinner',  name:'Dinner Party',  hue:'pink',   note:'A little livelier, for when people are over.',
+      root:261.63, scale:[0,2,5,7,9], chords:[0,4,7,2], bpm:120, wave:'triangle' }
+  ];
+
+  /* --- audio graph, built once on first play ------------------------------ */
+  let ctx = null, master = null, timer = null;
+  let state = { playing:false, mood:MOODS[0].id, volume:.5, source:'built-in', trackName:'' };
+  let step = 0;
+  const listeners = [];
+
+  const emit = () => listeners.forEach(fn => fn(status()));
+  const onChange = fn => listeners.push(fn);
+
+  function ensureContext() {
+    if (ctx) return ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = state.volume * .5;         // headroom: pads stack up
+    master.connect(ctx.destination);
+    return ctx;
+  }
+
+  /** One plucked note with a soft attack and a long tail. */
+  function pluck(freq, when, length, gain, wave) {
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    const tone = ctx.createBiquadFilter();
+
+    tone.type = 'lowpass';
+    tone.frequency.value = 1800;
+
+    osc.type = wave;
+    osc.frequency.value = freq;
+
+    env.gain.setValueAtTime(0.0001, when);
+    env.gain.exponentialRampToValueAtTime(gain, when + 0.04);
+    env.gain.exponentialRampToValueAtTime(0.0001, when + length);
+
+    osc.connect(tone); tone.connect(env); env.connect(master);
+    osc.start(when);
+    osc.stop(when + length + 0.05);
+  }
+
+  /** Schedules a bar at a time: a held chord plus four arpeggio notes. */
+  function tick() {
+    const mood = MOODS.find(m => m.id === state.mood) || MOODS[0];
+    const beat = 60 / mood.bpm;
+    const now = ctx.currentTime + 0.05;
+    const chord = mood.chords[Math.floor(step / 4) % mood.chords.length];
+    const semi = n => mood.root * Math.pow(2, n / 12);
+
+    // The pad, once per bar.
+    if (step % 4 === 0) {
+      [0, 4, 7].forEach((interval, i) =>
+        pluck(semi(chord + interval) / 2, now, beat * 4.2, 0.10 - i * 0.02, 'sine'));
+    }
+
+    // The arpeggio, every beat, wandering up and down the scale.
+    const degree = mood.scale[(step * 3 + Math.floor(step / 5)) % mood.scale.length];
+    pluck(semi(chord + degree + 12), now, beat * 1.6, 0.13, mood.wave);
+    if (step % 2 === 1) pluck(semi(chord + degree + 19), now + beat / 2, beat, 0.07, mood.wave);
+
+    step++;
+    timer = setTimeout(tick, beat * 1000);
+  }
+
+  /* --- your own files ----------------------------------------------------- */
+  const audio = new Audio();
+  audio.preload = 'metadata';
+  let playlist = [];        // [{ name, url }]
+  let trackIndex = 0;
+
+  audio.addEventListener('ended', () => { if (playlist.length) next(); });
+  audio.addEventListener('error', () => {
+    if (state.source !== 'files') return;
+    stop();
+    emit();
+  });
+
+  function loadFiles(fileList) {
+    const picked = Array.prototype.slice.call(fileList || [])
+      .filter(f => f.type.startsWith('audio/'));
+    if (!picked.length) return 0;
+
+    playlist.forEach(t => URL.revokeObjectURL(t.url));      // don't leak the old set
+    playlist = picked.map(f => ({ name: f.name.replace(/\.[^.]+$/, ''), url: URL.createObjectURL(f) }));
+    trackIndex = 0;
+    state.source = 'files';
+    emit();
+    return playlist.length;
+  }
+
+  function playTrack(i) {
+    if (!playlist.length) return;
+    trackIndex = (i + playlist.length) % playlist.length;
+    audio.src = playlist[trackIndex].url;
+    audio.volume = state.volume;
+    state.trackName = playlist[trackIndex].name;
+    audio.play().then(() => { state.playing = true; emit(); }).catch(() => { state.playing = false; emit(); });
+  }
+
+  const next = () => playTrack(trackIndex + 1);
+  const prev = () => playTrack(trackIndex - 1);
+
+  /* --- transport ---------------------------------------------------------- */
+  function play() {
+    if (state.source === 'files' && playlist.length) { playTrack(trackIndex); return; }
+
+    if (!ensureContext()) return;                  // no Web Audio in this browser
+    if (ctx.state === 'suspended') ctx.resume();
+    state.source = 'built-in';
+    state.trackName = (MOODS.find(m => m.id === state.mood) || MOODS[0]).name;
+    state.playing = true;
+    step = 0;
+    clearTimeout(timer);
+    tick();
+    emit();
+  }
+
+  function stop() {
+    clearTimeout(timer);
+    timer = null;
+    audio.pause();
+    state.playing = false;
+    emit();
+  }
+
+  const toggle = () => (state.playing ? stop() : play());
+
+  function setMood(id) {
+    state.mood = id;
+    state.source = 'built-in';
+    if (state.playing) { stop(); play(); } else emit();
+  }
+
+  function setVolume(v) {
+    state.volume = Math.max(0, Math.min(1, v));
+    if (master) master.gain.value = state.volume * .5;
+    audio.volume = state.volume;
+    emit();
+  }
+
+  function useBuiltIn() {
+    const wasPlaying = state.playing;
+    stop();
+    state.source = 'built-in';
+    if (wasPlaying) play(); else emit();
+  }
+
+  function status() {
+    return {
+      playing: state.playing,
+      mood: state.mood,
+      volume: state.volume,
+      source: state.source,
+      trackName: state.trackName,
+      playlist: playlist.map(t => t.name),
+      trackIndex
+    };
+  }
+
+  return { MOODS, play, stop, toggle, setMood, setVolume, loadFiles, playTrack, next, prev, useBuiltIn, status, onChange };
+})();
+</script>
+<script>
+/* =============================================================================
+   Kitchen Ledger — APPLICATION
+
+   Contents
+     1.  Tabs table & helpers
+     2.  State & storage
+     3.  Ingredient matching        ← the one clever bit; read this first
+     4.  Analysis
+     5.  Mutations
+     6.  Renderers                  (one per tab; state in, HTML out)
+     7.  Actions                    (every click, one lookup table)
+     8.  Kitchen radio wiring
+     9.  Wiring & init
+
+   House rules, so this stays easy to work on:
+     • Content → data.js. Drawings → art.js. Music → music.js. Logic → here.
+     • Nothing writes to the DOM except a render* function.
+     • Nothing changes state except a mutation or an action.
+     • New buttons need no new listener: give them data-act="someAction"
+       and add `someAction` to CLICK_ACTIONS in section 7.
+============================================================================= */
+
+(function () {
+  'use strict';
+
+  const D = window.KL_DATA, ART = window.KL_ART, MUSIC = window.KL_MUSIC;
+  const { RECIPES, CATEGORIES, CAT_HINTS, GROCERY_LISTS, SYNONYMS, FILLER_WORDS,
+          QUICK_GROCERY, QUICK_PANTRY, HABITS, DAYS, MEALS, MEAL_HUE } = D;
+
+  const STORAGE_KEY = 'kitchenLedger.v3';
+
+  /* ===========================================================================
+     1. TABS & HELPERS
+     One row per tab: its colour, its banner illustration and its own heading.
+     Add a tab here and in index.html; nothing else needs to know.
+  ============================================================================*/
+  const TABS = [
+    { id:'plan',    label:'Weekly Meals',   hue:'blue',   scene:'ocean',  icon:'calendar',
+      title:'Your week, one screen',
+      blurb:'Four slots a day — breakfast, lunch, snacks and dinner. Start typing and dishes from the recipe book autocomplete; those are the ones the planner can read for ingredients and nutrition.' },
+
+    { id:'grocery', label:'Grocery List',   hue:'yellow', scene:'market', icon:'basket',
+      title:'One trip, nothing forgotten',
+      blurb:'Two lists in one. <b>Basics</b> are the weekly regulars — tick them off as you shop and they stay put. <b>Extras</b> are for this week only, and ticking one takes it straight off the list.' },
+
+    { id:'pantry',  label:'In My Kitchen',  hue:'green',  scene:'shelf',  icon:'jar',
+      title:'What is on the shelf right now',
+      blurb:'The fridge, the freezer and the store cupboard. Everything you add here feeds <b>Cook It Tonight</b> the moment you type it. Names and quantities stay editable — just click and change.' },
+
+    { id:'cook',    label:'Cook It Tonight',hue:'pink',   scene:'stove',  icon:'pot',
+      title:'Dinner, from what you already have',
+      blurb:'Nothing to fill in — this page builds itself from your kitchen list. Dishes are ranked by how much of each one is within reach, and anything missing goes to the grocery list in one tap.' },
+
+    { id:'recipes', label:'Recipe Book',    hue:'purple', scene:'book',   icon:'book',
+      title:'Every dish, yours to change',
+      blurb:'Star what you come back to. Open a card for the method, edit any recipe — including the built-in ones — delete what you never cook, or write your own from scratch at the bottom.' },
+
+    { id:'health',  label:'Healthy Eating', hue:'teal',   scene:'plants', icon:'heart',
+      title:'How balanced is the week you planned?',
+      blurb:'A reading of the plan you actually typed, plus the habits underneath it. Every number here comes from the dishes in your week that match a recipe.' }
+  ];
+
+  const ICONS = {
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    basket:'<path d="M3 7h18l-2 12H5L3 7Z"/><path d="M8 7 10 3M16 7 14 3M9 12v3M15 12v3"/>',
+    jar:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M9 6h2M9 12h2M9 18h2"/>',
+    pot:'<path d="M5 10h14v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-6Z"/><path d="M19 11h2v3h-2M8 7c0-1.5-1-1.5-1-3M12 7c0-1.5-1-1.5-1-3M16 7c0-1.5-1-1.5-1-3"/>',
+    book:'<path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2V5Z"/><path d="M19 17H6a2 2 0 0 0-2 2M9 7h7M9 11h5"/>',
+    heart:'<path d="M12 21C5 16 3 12 3 9a4.5 4.5 0 0 1 9-1.5A4.5 4.5 0 0 1 21 9c0 3-2 7-9 12Z"/>'
+  };
+
+  const $  = sel => document.querySelector(sel);
+  const $$ = sel => Array.prototype.slice.call(document.querySelectorAll(sel));
+
+  /** Escape anything user-typed before it goes into innerHTML. */
+  const esc = s => String(s == null ? '' : s)
+    .replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+  const uid = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const titleCase = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+  const hueClass = hue => 'c-' + hue;
+  const mealHue = meal => MEAL_HUE[meal] || 'blue';
+
+  let toastTimer;
+  function toast(message) {
+    const el = $('#toast');
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  /* --- weeks -----------------------------------------------------------------
+     Plans are filed by the Monday they start on, so past weeks stay readable
+     instead of being overwritten every Sunday night. `viewWeek` is an offset
+     from this week: 0 = now, -1 = last week. */
+  function mondayOf(date) {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return d;
+  }
+  /** YYYY-MM-DD in local time — toISOString would shift the day in some zones. */
+  function dateKey(d) {
+    const pad = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function weekStart(offset) {
+    const d = mondayOf(new Date());
+    d.setDate(d.getDate() + offset * 7);
+    return d;
+  }
+  const weekKey = offset => dateKey(weekStart(offset));
+  function datesFor(offset) {
+    const start = weekStart(offset);
+    return DAYS.map((_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d; });
+  }
+
+  const HISTORY_WEEKS = 5;                      // ~one month of look-back
+  const TODAY_IDX = (new Date().getDay() + 6) % 7;
+  let viewWeek = 0;                             // which week the grid is showing
+
+
+  /* ===========================================================================
+     2. STATE & STORAGE
+  ============================================================================*/
+  const blankPlan = () => DAYS.reduce((plan, day) => {
+    plan[day] = MEALS.reduce((slots, meal) => (slots[meal] = '', slots), {});
+    return plan;
+  }, {});
+  const blankHabits = () => HABITS.reduce((h, [key]) => (h[key] = DAYS.map(() => false), h), {});
+
+  const blankState = () => ({
+    weeks: {},              // { '2026-08-10': { Monday: { breakfast: '' … } } }
+    grocery: [],            // [{ id, name, qty, cat, list:'basics'|'extras', done }]
+    pantry: [],             // [{ id, name, qty, cat }]
+    favourites: [],
+    custom: [],             // recipes you wrote
+    edits: {},              // { recipeId: {…overrides} } — edits to built-ins
+    hidden: [],             // recipe ids removed from the book
+    habits: blankHabits(),
+    assumeStaples: true
+  });
+
+  let state = blankState();
+
+  function load() {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) { saved = null; }
+    if (!saved) return;
+
+    state = Object.assign(blankState(), saved);
+
+    // A v2 save held a single unfiled week; file it under the current Monday.
+    if (saved.plan && !saved.weeks) state.weeks[weekKey(0)] = saved.plan;
+    delete state.plan;
+
+    // Repair the shape, in case the saved data predates a change to DAYS/MEALS.
+    Object.keys(state.weeks).forEach(key => {
+      const week = state.weeks[key] || {};
+      DAYS.forEach(day => {
+        week[day] = Object.assign(MEALS.reduce((s, m) => (s[m] = '', s), {}), week[day] || {});
+      });
+      state.weeks[key] = week;
+    });
+    HABITS.forEach(([key]) => {
+      if (!Array.isArray(state.habits[key]) || state.habits[key].length !== DAYS.length) {
+        state.habits[key] = DAYS.map(() => false);
+      }
+    });
+    state.grocery.forEach(g => { if (!g.list) g.list = 'extras'; });
+  }
+
+  const save = () => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  };
+
+  /** The week currently on screen, created on first use. */
+  function plan(offset) {
+    const key = weekKey(offset === undefined ? viewWeek : offset);
+    if (!state.weeks[key]) state.weeks[key] = blankPlan();
+    return state.weeks[key];
+  }
+
+  /** Every filled slot in one week, newest-first callers do their own sorting. */
+  function mealsIn(offset) {
+    const week = state.weeks[weekKey(offset)];
+    if (!week) return [];
+    const out = [];
+    DAYS.forEach(day => MEALS.forEach(meal => {
+      const text = (week[day] && week[day][meal] || '').trim();
+      if (text) out.push({ day, meal, text });
+    }));
+    return out;
+  }
+
+  /** Built-ins (with any edits applied) plus your own, minus anything deleted. */
+  function allRecipes() {
+    const built = RECIPES.map(r => (state.edits[r.id] ? Object.assign({}, r, state.edits[r.id]) : r));
+    return built.concat(state.custom).filter(r => state.hidden.indexOf(r.id) === -1);
+  }
+  const findRecipe = id => allRecipes().find(r => r.id === id);
+
+
+  /* ===========================================================================
+     3. INGREDIENT MATCHING
+     People write "3 ripe Tomatoes"; recipes say "tomato". This turns both into
+     a comparable form and decides whether they mean the same thing.
+
+     If a dish keeps claiming you're missing something you have, add a line to
+     SYNONYMS in data.js — that's the intended fix, not a change here.
+  ============================================================================*/
+  function norm(value) {
+    let text = String(value || '').toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (SYNONYMS[text]) text = SYNONYMS[text];
+    text = text.split(' ').map(w => {
+      if (w.length > 4 && /(sh|ch|s|x|z)es$/.test(w)) return w.slice(0, -2);              // dishes → dish
+      if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1);    // eggs → egg
+      return w;
+    }).join(' ');
+    return SYNONYMS[text] || text;
+  }
+
+  const FILLER = new Set(FILLER_WORDS);
+
+  /** Identical, one inside the other, or a shared whole word — loosest last.
+      The length floors keep "ice" out of "rice" while letting "oil" match. */
+  function ingredientMatch(a, b) {
+    const na = norm(a), nb = norm(b);
+    if (!na || !nb) return false;
+    if (na === nb) return true;
+    if (na.length >= 5 && nb.includes(na)) return true;
+    if (nb.length >= 5 && na.includes(nb)) return true;
+    const wa = na.split(' ').filter(w => w.length >= 3 && !FILLER.has(w));
+    const wb = nb.split(' ').filter(w => w.length >= 3 && !FILLER.has(w));
+    return wa.some(w => wb.includes(w));
+  }
+
+  const inKitchen = name => state.pantry.some(p => ingredientMatch(p.name, name));
+
+
+  /* ===========================================================================
+     4. ANALYSIS
+  ============================================================================*/
+  function analyse(recipe) {
+    const have = [], missing = [];
+    (recipe.ing || []).forEach(ing => {
+      ((ing.s && state.assumeStaples) || inKitchen(ing.n) ? have : missing).push(ing);
+    });
+    const total = (recipe.ing || []).length;
+    return { have, missing, pct: total ? have.length / total : 0 };
+  }
+
+  function findRecipeByName(text) {
+    const t = norm(text);
+    if (!t) return null;
+    const list = allRecipes();
+    return list.find(r => norm(r.name) === t)
+        || list.find(r => { const n = norm(r.name); return n.length > 4 && (n.includes(t) || t.includes(n)); })
+        || null;
+  }
+
+  /** Which aisle an item belongs to. Exact hints beat loose ones, so "beans"
+      stays in Produce even though "kidney beans" would also loosely match. */
+  function categorise(name) {
+    const n = norm(name);
+    const cats = Object.keys(CAT_HINTS);
+    for (const c of cats) if (CAT_HINTS[c].some(h => norm(h) === n)) return c;
+    for (const c of cats) if (CAT_HINTS[c].some(h => ingredientMatch(h, name))) return c;
+    return 'Other';
+  }
+
+  function plannedMeals() {
+    const out = [];
+    DAYS.forEach(day => MEALS.forEach(meal => {
+      const text = (plan()[day][meal] || '').trim();
+      if (text) out.push({ day, meal, text, recipe: findRecipeByName(text) });
+    }));
+    return out;
+  }
+
+
+  /* ===========================================================================
+     5. MUTATIONS
+     Each returns true when something changed. None render or save — the caller
+     does that, so a batch of adds costs one save, not fifty.
+  ============================================================================*/
+  function addGroceryItem(name, qty, cat, list) {
+    const clean = String(name).trim();
+    if (!clean || state.grocery.some(g => norm(g.name) === norm(clean))) return false;
+    state.grocery.push({
+      id: uid(), name: clean, qty: (qty || '').trim(),
+      cat: cat || categorise(clean), list: list || 'extras', done: false
+    });
+    return true;
+  }
+
+  function addPantryItem(name, qty, cat) {
+    const clean = String(name).trim();
+    if (!clean || state.pantry.some(p => norm(p.name) === norm(clean))) return false;
+    state.pantry.push({ id: uid(), name: clean, qty: (qty || '').trim(), cat: cat || categorise(clean) });
+    return true;
+  }
+
+  function addMissingFor(recipe, list) {
+    let added = 0;
+    analyse(recipe).missing.forEach(i => { if (addGroceryItem(i.n, i.q, categorise(i.n), list)) added++; });
+    return added;
+  }
+
+  /** Save an edit. Built-in recipes keep their original and store an override. */
+  function saveRecipeEdit(id, patch) {
+    const own = state.custom.find(r => r.id === id);
+    if (own) Object.assign(own, patch);
+    else state.edits[id] = Object.assign({}, state.edits[id], patch);
+  }
+
+
+  /* ===========================================================================
+     6. RENDERERS
+  ============================================================================*/
+  const tabById = id => TABS.find(t => t.id === id);
+
+  function renderChrome() {
+    const now = datesFor(0);
+    $('#weekStamp').textContent = fmtDay(now[0]) + ' – ' + fmtDay(now[6]);
+
+    $('.tabbar').innerHTML = TABS.map((t, i) =>
+      '<button class="tab ' + hueClass(t.hue) + '" role="tab" id="tab-' + t.id + '" data-panel="' + t.id + '" ' +
+              'aria-controls="panel-' + t.id + '" aria-selected="' + (i === 0) + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[t.icon] + '</svg>' +
+        '<span class="tab-text">' + t.label + '</span>' +
+        '<span class="count" id="cnt-' + t.id + '">0</span>' +
+      '</button>').join('');
+
+    // Each tab gets its own heading and its own banner illustration.
+    TABS.forEach(t => {
+      $('#head-' + t.id).innerHTML =
+        '<div class="pic scene-tile">' + ART.scene(t.scene) + '</div>' +
+        '<div style="flex:1;min-width:220px">' +
+          '<span class="eyebrow">' + t.label + '</span>' +
+          '<h2>' + t.title + '</h2>' +
+          '<p>' + t.blurb + '</p>' +
+        '</div>';
+    });
+
+    $('#cookFilters').innerHTML =
+      '<button class="toggle-chip" data-cookfilter="all" aria-pressed="true">All meals</button>' +
+      MEALS.map(m => '<button class="toggle-chip ' + hueClass(mealHue(m)) + '" data-cookfilter="' + m + '" aria-pressed="false">' + titleCase(m) + '</button>').join('') +
+      '<span style="flex:1"></span>' +
+      '<button class="toggle-chip c-green" id="readyOnly" aria-pressed="false">Only what I can make now</button>';
+
+    $('#recipeFilters').innerHTML =
+      '<button class="toggle-chip c-yellow" data-rfilter="fav" aria-pressed="false">★ Favourites</button>' +
+      '<button class="toggle-chip" data-rfilter="all" aria-pressed="true">All</button>' +
+      MEALS.map(m => '<button class="toggle-chip ' + hueClass(mealHue(m)) + '" data-rfilter="' + m + '" aria-pressed="false">' + titleCase(m) + '</button>').join('') +
+      '<button class="toggle-chip c-green" data-rfilter="veg" aria-pressed="false">Vegetarian</button>';
+
+    $('#cMeal').innerHTML = MEALS.map(m => '<option value="' + m + '"' + (m === 'lunch' ? ' selected' : '') + '>' + titleCase(m) + '</option>').join('');
+    $('#gList').innerHTML = GROCERY_LISTS.map(l => '<option value="' + l.key + '"' + (l.key === 'extras' ? ' selected' : '') + '>' + l.label + '</option>').join('');
+
+    const catOptions = '<option value="">Auto section</option>' + CATEGORIES.map(c => '<option>' + c + '</option>').join('');
+    $('#gCat').innerHTML = catOptions;
+    $('#pCat').innerHTML = catOptions;
+
+    $('#gQuick').innerHTML = QUICK_GROCERY.map(i =>
+      '<button class="chip" data-act="quickGrocery" data-name="' + esc(i) + '">+ ' + esc(i) + '</button>').join('');
+    $('#pQuick').innerHTML = QUICK_PANTRY.map(i =>
+      '<button class="chip" data-act="quickPantry" data-name="' + esc(i) + '">+ ' + esc(i) + '</button>').join('');
+  }
+
+  const renderDishNames = () =>
+    $('#dishNames').innerHTML = allRecipes().map(r => '<option value="' + esc(r.name) + '"></option>').join('');
+
+  const emptyState = (title, body) =>
+    '<div class="empty"><strong>' + title + '</strong>' + body + '</div>';
+
+  /* --- Tab 1 --------------------------------------------------------------*/
+  const fmtDay = d => d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+
+  function weekLabel(offset) {
+    const dates = datesFor(offset);
+    if (offset === 0) return 'This week';
+    if (offset === -1) return 'Last week';
+    if (offset === 1) return 'Next week';
+    return fmtDay(dates[0]) + ' – ' + fmtDay(dates[6]);
+  }
+
+  function renderPlan() {
+    const dates = datesFor(viewWeek);
+    const isNow = viewWeek === 0;
+
+    $('#planNav').innerHTML =
+      '<button class="btn btn-sm" data-act="weekStep" data-step="-1" aria-label="Previous week">◀</button>' +
+      '<div style="text-align:center;min-width:190px">' +
+        '<div style="font-weight:700">' + weekLabel(viewWeek) + '</div>' +
+        '<div class="mono" style="font-size:11.5px;color:var(--ink-3)">' + fmtDay(dates[0]) + ' – ' + fmtDay(dates[6]) + ' ' + dates[6].getFullYear() + '</div>' +
+      '</div>' +
+      '<button class="btn btn-sm" data-act="weekStep" data-step="1" aria-label="Next week">▶</button>' +
+      (isNow ? '' : '<button class="btn btn-sm btn-primary" data-act="weekToday">Back to this week</button>');
+
+    const header = '<div class="plan-head" style="background:transparent"></div>' +
+      MEALS.map(m => '<div class="plan-head ' + hueClass(mealHue(m)) + '"><span class="dot"></span>' + titleCase(m) + '</div>').join('');
+
+    const rows = DAYS.map((day, i) => {
+      const today = isNow && i === TODAY_IDX;
+      const date = dates[i].toLocaleDateString(undefined, { day: '2-digit', month: '2-digit' });
+      const dayCell = '<div class="plan-day' + (today ? ' is-today' : '') + '">' +
+        '<span class="d-name">' + day.slice(0, 3) + '</span>' +
+        '<span class="d-date">' + date + (today ? ' · today' : '') + '</span></div>';
+
+      return dayCell + MEALS.map(meal => {
+        const value = plan()[day][meal] || '';
+        return '<div class="plan-cell ' + hueClass(mealHue(meal)) + (value ? ' filled' : '') + '">' +
+          '<input list="dishNames" data-day="' + day + '" data-meal="' + meal + '" value="' + esc(value) + '" ' +
+                 'placeholder="add a dish" aria-label="' + meal + ' on ' + day + '"></div>';
+      }).join('');
+    }).join('');
+
+    $('#planGrid').innerHTML = header + rows;
+
+    const filled = plannedMeals();
+    const slots = DAYS.length * MEALS.length;
+    const matched = filled.filter(p => p.recipe).length;
+    const unique = new Set(filled.map(p => norm(p.text))).size;
+
+    $('#planStats').innerHTML = [
+      { hue:'blue',   n: filled.length + '<small>/' + slots + '</small>', l:'Slots planned' },
+      { hue:'purple', n: unique,  l:'Distinct dishes' },
+      { hue:'green',  n: matched, l:'Matched to recipes' },
+      { hue:'pink',   n: filled.filter(p => p.meal === 'snacks').length, l:'Snacks planned' }
+    ].map(s => '<div class="stat ' + hueClass(s.hue) + '"><div class="stat-n">' + s.n + '</div><div class="stat-l">' + s.l + '</div></div>').join('');
+
+    $('#cnt-plan').textContent = filled.length;
+    renderHistory();
+  }
+
+  /* --- one month of history ------------------------------------------------
+     Reads back HISTORY_WEEKS weeks, counts what actually got planned, and
+     lets you jump to any of them. */
+  function renderHistory() {
+    const weeks = [];
+    for (let i = 0; i > -HISTORY_WEEKS; i--) {
+      const meals = mealsIn(i);
+      if (meals.length || i === 0) weeks.push({ offset: i, meals: meals, dates: datesFor(i) });
+    }
+
+    const all = weeks.reduce((acc, w) => acc.concat(w.meals), []);
+    if (!all.length) {
+      $('#historyOut').innerHTML = emptyState('No history yet',
+        'Once you have planned a week or two, the last month of meals collects here — including what you cooked most often.');
+      return;
+    }
+
+    // What came up most across the whole month.
+    const tally = {};
+    all.forEach(m => {
+      const k = norm(m.text);
+      if (!tally[k]) tally[k] = { name: m.text, n: 0 };
+      tally[k].n++;
+    });
+    const top = Object.keys(tally).map(k => tally[k]).sort((a, b) => b.n - a.n).slice(0, 6);
+
+    const summary =
+      '<div class="card pad ' + hueClass('purple') + '" style="margin-bottom:12px">' +
+        '<span class="eyebrow">Cooked most often · last ' + HISTORY_WEEKS + ' weeks</span>' +
+        '<div class="chip-row" style="margin-top:8px">' +
+          top.map(t => '<span class="chip" style="cursor:default;border-color:var(--hue);color:var(--hue)">' +
+            esc(t.name) + ' <b class="mono">×' + t.n + '</b></span>').join('') +
+        '</div>' +
+        '<div style="font-size:12.5px;color:var(--ink-2);margin-top:10px">' +
+          plural(all.length, 'meal') + ' planned across ' + plural(weeks.filter(w => w.meals.length).length, 'week') +
+          ' · ' + Object.keys(tally).length + ' different dishes.' +
+        '</div>' +
+      '</div>';
+
+    const rows = weeks.map(w => {
+      const label = weekLabel(w.offset);
+      const byMeal = MEALS.map(meal => {
+        const items = w.meals.filter(m => m.meal === meal);
+        if (!items.length) return '';
+        return '<div class="' + hueClass(mealHue(meal)) + '" style="margin-top:8px">' +
+          '<span class="eyebrow" style="color:var(--hue)">' + titleCase(meal) + '</span>' +
+          '<div class="chip-row" style="margin-top:4px">' +
+            items.map(m => '<span class="chip" style="cursor:default">' + esc(m.text) + '</span>').join('') +
+          '</div></div>';
+      }).join('');
+
+      return '<div class="card pad" style="margin-bottom:10px">' +
+        '<div class="row" style="justify-content:space-between">' +
+          '<div><b>' + label + '</b> ' +
+            '<span class="mono" style="font-size:11.5px;color:var(--ink-3)">' + fmtDay(w.dates[0]) + ' – ' + fmtDay(w.dates[6]) + '</span></div>' +
+          '<div class="row">' +
+            '<span class="badge">' + plural(w.meals.length, 'meal') + '</span>' +
+            (w.offset === viewWeek ? '' : '<button class="btn btn-sm" data-act="goWeek" data-offset="' + w.offset + '">Open</button>') +
+          '</div>' +
+        '</div>' +
+        (w.meals.length ? byMeal : '<div style="font-size:12.5px;color:var(--ink-3);margin-top:6px">Nothing planned.</div>') +
+      '</div>';
+    }).join('');
+
+    $('#historyOut').innerHTML = summary + rows;
+  }
+
+  /* --- Tab 2 --------------------------------------------------------------*/
+  function renderGrocery() {
+    const total = state.grocery.length;
+    const done = state.grocery.filter(g => g.done).length;
+
+    $('#gBar').style.width = (total ? (done / total) * 100 : 0) + '%';
+    $('#gProgress').textContent = done + ' of ' + total + ' picked up';
+    $('#cnt-grocery').textContent = total - done;
+
+    $('#groceryList').innerHTML = GROCERY_LISTS.map(list => {
+      const items = state.grocery.filter(g => g.list === list.key);
+      const left = items.filter(i => !i.done).length;
+
+      const body = items.length
+        ? CATEGORIES.map(cat => {
+            const inCat = items.filter(i => i.cat === cat);
+            if (!inCat.length) return '';
+            return '<div class="cat-group"><span class="eyebrow">' + esc(cat) + '</span>' +
+              inCat.map(it =>
+                '<div class="line-item' + (it.done ? ' done' : '') + '">' +
+                  '<input type="checkbox" class="tick" data-act="tickGrocery" data-id="' + it.id + '"' +
+                         (it.done ? ' checked' : '') + ' aria-label="Picked up ' + esc(it.name) + '">' +
+                  '<input class="inline-name" data-act="editGrocery" data-field="name" data-id="' + it.id + '" ' +
+                         'value="' + esc(it.name) + '" aria-label="Item name">' +
+                  '<input class="inline-qty" data-act="editGrocery" data-field="qty" data-id="' + it.id + '" ' +
+                         'value="' + esc(it.qty) + '" placeholder="qty" aria-label="Quantity">' +
+                  '<button class="x-btn" data-act="removeGrocery" data-id="' + it.id + '" aria-label="Remove ' + esc(it.name) + '">×</button>' +
+                '</div>').join('') + '</div>';
+          }).join('')
+        : '<div style="padding:14px 16px">' + emptyState('Nothing in ' + list.label.toLowerCase() + ' yet',
+            list.key === 'basics'
+              ? 'Tap a suggestion above, or switch the add box to Basics.'
+              : 'Add one-offs here, or pull the missing ingredients out of your weekly plan.') + '</div>';
+
+      return '<div class="list-block ' + hueClass(list.hue) + '"><div class="card">' +
+        '<div class="list-head"><h3>' + list.label + '</h3>' +
+          '<span class="count-pill">' + left + ' to get</span>' +
+          '<span class="hint">' + list.note + '</span></div>' +
+        body + '</div></div>';
+    }).join('');
+  }
+
+  /* --- Tab 3 --------------------------------------------------------------*/
+  function renderPantry() {
+    $('#cnt-pantry').textContent = state.pantry.length;
+    $('#assumeStaples').checked = state.assumeStaples;
+
+    if (!state.pantry.length) {
+      $('#pantryList').innerHTML = '<div style="margin-top:16px">' + emptyState('Your shelves are empty here',
+        'Add a handful of things you actually have — rice, eggs, onions — and Cook It Tonight fills itself in.') + '</div>';
+      return;
+    }
+
+    $('#pantryList').innerHTML = '<div class="list-block"><div class="card">' +
+      '<div class="list-head"><h3>On the shelf</h3><span class="count-pill">' + state.pantry.length + '</span>' +
+        '<span class="hint">Click any name or quantity to change it.</span></div>' +
+      CATEGORIES.map(cat => {
+        const items = state.pantry.filter(p => p.cat === cat);
+        if (!items.length) return '';
+        return '<div class="cat-group"><span class="eyebrow">' + esc(cat) + ' · ' + items.length + '</span>' +
+          items.map(it =>
+            '<div class="line-item">' +
+              '<input class="inline-name" data-act="editPantry" data-field="name" data-id="' + it.id + '" ' +
+                     'value="' + esc(it.name) + '" aria-label="Item name">' +
+              '<input class="inline-qty" data-act="editPantry" data-field="qty" data-id="' + it.id + '" ' +
+                     'value="' + esc(it.qty) + '" placeholder="qty" aria-label="Quantity">' +
+              '<button class="x-btn" data-act="removePantry" data-id="' + it.id + '" aria-label="Remove ' + esc(it.name) + '">×</button>' +
+            '</div>').join('') + '</div>';
+      }).join('') + '</div></div>';
+  }
+
+  /* --- Tab 4 --------------------------------------------------------------*/
+  let cookFilter = 'all', readyOnly = false;
+
+  function renderCook() {
+    if (!state.pantry.length) {
+      $('#cookOut').innerHTML = emptyState('Tell the ledger what you have first',
+        'Add a few items under <b>In My Kitchen</b> and this page fills in on its own, ranked by how much of each dish is already within reach.');
+      $('#cnt-cook').textContent = 0;
+      return;
+    }
+
+    const scored = allRecipes()
+      .map(r => Object.assign({}, r, analyse(r)))
+      .filter(r => r.have.length > 0)
+      .sort((a, b) => b.pct - a.pct || a.missing.length - b.missing.length || a.name.localeCompare(b.name));
+
+    $('#cnt-cook').textContent = scored.filter(r => !r.missing.length).length;
+
+    const shown = scored.filter(r =>
+      (cookFilter === 'all' || r.meal === cookFilter) && (!readyOnly || !r.missing.length));
+
+    if (!shown.length) {
+      $('#cookOut').innerHTML = emptyState('Nothing matches that filter yet',
+        'Try widening it, or add another two or three staples to your kitchen list.');
+      return;
+    }
+
+    const groups = cookFilter === 'all' ? MEALS : [cookFilter];
+    $('#cookOut').innerHTML = groups.map(meal => {
+      const items = shown.filter(r => r.meal === meal);
+      if (!items.length) return '';
+      const ready = items.filter(r => !r.missing.length).length;
+      return '<div class="' + hueClass(mealHue(meal)) + '">' +
+        '<div class="section-rule"><h3 style="color:var(--hue)">' + titleCase(meal) + '</h3>' +
+          '<span class="eyebrow">' + ready + ' ready now · ' + items.length + ' within reach</span></div>' +
+        '<div class="suggest-grid">' + items.slice(0, 12).map(dishCard).join('') + '</div></div>';
+    }).join('');
+  }
+
+  function dishCard(r) {
+    const pct = Math.round(r.pct * 100);
+    const ready = !r.missing.length, close = !ready && r.missing.length <= 2;
+    const badge = ready ? '<span class="badge b-ready">Ready now</span>'
+                : close ? '<span class="badge b-close">' + r.missing.length + ' short</span>'
+                        : '<span class="badge b-far">' + pct + '%</span>';
+    const bar = ready ? 'var(--ok)' : close ? 'var(--warn)' : 'var(--hue)';
+
+    return '<article class="dish">' +
+      '<div class="pic pic-lg" style="height:78px">' + ART.picture(ART.guess(r)) + '</div>' +
+      '<div class="dish-top"><h4>' + esc(r.name) + '</h4>' + badge + '</div>' +
+      '<div class="meter"><span style="width:' + pct + '%;background:' + bar + '"></span></div>' +
+      '<div class="have-line"><b>' + r.have.length + '/' + r.ing.length + '</b> ingredients on hand · ' + esc(r.time) + '</div>' +
+      (r.missing.length
+        ? '<div><div class="eyebrow" style="margin-bottom:5px">Still needed — tap to add</div><div class="miss-chips">' +
+            r.missing.map(m => '<button class="miss" data-act="addOne" data-name="' + esc(m.n) + '">' + esc(m.n) + '</button>').join('') +
+          '</div></div>'
+        : '') +
+      '<div class="dish-actions">' +
+        '<button class="btn btn-sm" data-act="openInBook" data-id="' + r.id + '">See method</button>' +
+        (r.missing.length ? '<button class="btn btn-sm" data-act="addAll" data-id="' + r.id + '">Add all missing</button>' : '') +
+      '</div></article>';
+  }
+
+  /* --- Tab 5 --------------------------------------------------------------*/
+  let recipeFilter = 'all', recipeQuery = '';
+  const openCards = new Set();
+  let editing = null;      // { id, draft } while a recipe is being edited
+
+  function renderRecipes() {
+    $('#cnt-recipes').textContent = state.favourites.length;
+
+    $('#hiddenBar').innerHTML = state.hidden.length
+      ? '<span class="eyebrow">' + plural(state.hidden.length, 'recipe') + ' deleted</span>' +
+        '<button class="btn btn-sm" data-act="restoreAll">Restore them</button>'
+      : '';
+
+    const q = recipeQuery.trim().toLowerCase();
+    const list = allRecipes().filter(r => {
+      if (recipeFilter === 'fav' && !state.favourites.includes(r.id)) return false;
+      if (recipeFilter === 'veg' && !r.veg) return false;
+      if (MEALS.includes(recipeFilter) && r.meal !== recipeFilter) return false;
+      if (!q) return true;
+      return (r.name + ' ' + r.ing.map(i => i.n).join(' ') + ' ' + (r.tags || []).join(' ')).toLowerCase().includes(q);
+    }).sort((a, b) => {
+      const fa = state.favourites.includes(a.id), fb = state.favourites.includes(b.id);
+      return fa === fb ? a.name.localeCompare(b.name) : (fa ? -1 : 1);
+    });
+
+    $('#recipeOut').innerHTML = list.length
+      ? list.map(recipeCard).join('')
+      : '<div style="grid-column:1/-1">' + emptyState('No dishes match',
+          recipeFilter === 'fav' ? 'Star a few dishes and they collect here.' : 'Try a different search or filter.') + '</div>';
+  }
+
+  function recipeCard(r) {
+    const fav = state.favourites.includes(r.id);
+    const open = openCards.has(r.id);
+    const isEditing = editing && editing.id === r.id;
+
+    return '<article class="rcard ' + hueClass(mealHue(r.meal)) + (open ? ' open' : '') + '">' +
+      '<div class="rcard-head" data-act="toggleCard" data-id="' + r.id + '" role="button" tabindex="0" aria-expanded="' + open + '">' +
+        '<div class="pic pic-md">' + ART.picture(ART.guess(r)) + '</div>' +
+        '<div style="flex:1;min-width:0">' +
+          '<h4>' + esc(r.name) + '</h4>' +
+          '<div class="rcard-meta"><span class="tagdot">' + titleCase(r.meal) + '</span> · ' + esc(r.time) +
+            ' · serves ' + esc(r.serves) + ' · ' + (r.veg ? 'veg' : 'non-veg') + (r.custom ? ' · yours' : '') + '</div>' +
+        '</div>' +
+        '<button class="star' + (fav ? ' on' : '') + '" data-act="toggleFav" data-id="' + r.id + '" ' +
+                'aria-pressed="' + fav + '" aria-label="' + (fav ? 'Remove from' : 'Add to') + ' favourites">' +
+          '<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7L12 3Z"/></svg>' +
+        '</button>' +
+      '</div>' +
+      (open ? (isEditing ? recipeEditor(editing.draft) : recipeBody(r)) : '') +
+    '</article>';
+  }
+
+  function recipeBody(r) {
+    const a = analyse(r);
+    return '<div class="rcard-body">' +
+      '<h5>Ingredients — ' + a.have.length + ' of ' + r.ing.length + ' in your kitchen</h5>' +
+      '<ul class="ing-list">' + r.ing.map(i =>
+        '<li' + (a.have.includes(i) ? ' class="in-stock"' : '') + '>' +
+          '<span class="nm">' + (a.have.includes(i) ? '✓ ' : '') + esc(i.n) + '</span>' +
+          '<span class="amt">' + esc(i.q) + '</span></li>').join('') + '</ul>' +
+      '<h5>Method</h5>' +
+      '<ol class="step-list">' + r.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' +
+      '<div class="rcard-actions">' +
+        '<button class="btn btn-sm span-2" data-act="addAll" data-id="' + r.id + '">Add missing to grocery list</button>' +
+        '<select class="field" data-planday="' + r.id + '" aria-label="Day">' + DAYS.map(d => '<option>' + d + '</option>').join('') + '</select>' +
+        '<select class="field" data-planmeal="' + r.id + '" aria-label="Meal">' +
+          MEALS.map(m => '<option value="' + m + '"' + (m === r.meal ? ' selected' : '') + '>' + titleCase(m) + '</option>').join('') + '</select>' +
+        '<button class="btn btn-sm btn-primary span-2" data-act="planInto" data-id="' + r.id + '">Put in the week</button>' +
+        '<button class="btn btn-sm" data-act="startEdit" data-id="' + r.id + '">Edit recipe</button>' +
+        '<button class="btn btn-sm btn-danger" data-act="deleteRecipe" data-id="' + r.id + '">Delete</button>' +
+      '</div></div>';
+  }
+
+  /** The editor works on a draft; nothing changes until Save is pressed. */
+  function recipeEditor(d) {
+    return '<div class="rcard-body"><div class="edit-grid" style="margin-top:14px">' +
+      '<h5 style="margin:0">Editing</h5>' +
+      '<input class="field" data-edit="name" value="' + esc(d.name) + '" placeholder="Dish name" aria-label="Dish name">' +
+      '<div class="edit-two">' +
+        '<select class="field" data-edit="meal" aria-label="Meal">' +
+          MEALS.map(m => '<option value="' + m + '"' + (m === d.meal ? ' selected' : '') + '>' + titleCase(m) + '</option>').join('') + '</select>' +
+        '<input class="field" data-edit="time" value="' + esc(d.time) + '" placeholder="Time" aria-label="Time">' +
+      '</div>' +
+      '<div class="edit-two">' +
+        '<input class="field" data-edit="serves" value="' + esc(d.serves) + '" placeholder="Serves" aria-label="Serves">' +
+        '<label class="edit-flag"><input type="checkbox" class="tick" data-edit="veg"' + (d.veg ? ' checked' : '') + '> Vegetarian</label>' +
+      '</div>' +
+
+      '<h5 style="margin:8px 0 0">Ingredients</h5>' +
+      d.ing.map((i, idx) =>
+        '<div class="edit-row">' +
+          '<input class="field" data-ing="n" data-idx="' + idx + '" value="' + esc(i.n) + '" placeholder="Ingredient" aria-label="Ingredient">' +
+          '<input class="field" data-ing="q" data-idx="' + idx + '" value="' + esc(i.q) + '" placeholder="Qty" aria-label="Quantity">' +
+          '<button class="x-btn" data-act="editRemoveIng" data-idx="' + idx + '" aria-label="Remove ingredient">×</button>' +
+        '</div>').join('') +
+      '<button class="btn btn-sm" data-act="editAddIng" style="justify-self:start">+ Add ingredient</button>' +
+
+      '<h5 style="margin:8px 0 0">Method — one step per line</h5>' +
+      '<textarea class="field" data-edit="steps" rows="5" aria-label="Method">' + esc(d.steps.join('\n')) + '</textarea>' +
+
+      '<div class="rcard-actions" style="border:none;padding:0;margin-top:4px">' +
+        '<button class="btn btn-sm btn-primary" data-act="editSave">Save changes</button>' +
+        '<button class="btn btn-sm" data-act="editCancel">Cancel</button>' +
+      '</div>' +
+    '</div></div>';
+  }
+
+  /* --- Tab 6 --------------------------------------------------------------*/
+  function renderHealth() {
+    const planned = plannedMeals();
+    const matched = planned.filter(p => p.recipe);
+    const tag = t => matched.filter(p => (p.recipe.tags || []).includes(t)).length;
+
+    const slots = DAYS.length * MEALS.length;
+    const denom = matched.length || 1;
+    const veg = tag('veg-forward'), protein = tag('high-protein');
+    const fibre = tag('whole-grain') + tag('high-fibre');
+    const rich = tag('rich') + tag('comfort');
+    const meatless = matched.filter(p => p.recipe.veg).length;
+
+    const seen = {};
+    planned.forEach(p => { const k = norm(p.text); seen[k] = (seen[k] || 0) + 1; });
+    const repeats = Object.keys(seen).filter(k => seen[k] > 2).length;
+    const variety = Object.keys(seen).length;
+
+    const ticks = HABITS.reduce((s, [k]) => s + state.habits[k].filter(Boolean).length, 0);
+    const habitTotal = HABITS.length * DAYS.length;
+    $('#cnt-health').textContent = ticks;
+
+    const cards = [
+      { hue:'blue',   label:'Plan read', value: planned.length + '<small>/' + slots + '</small>', pct: planned.length / slots * 100,
+        note: matched.length + ' matched a recipe — that is what the readings below are based on.' },
+      { hue:'green',  label:'Vegetable-forward', value: veg + '<small>/' + matched.length + '</small>', pct: veg / denom * 100,
+        note: veg / denom >= .4 ? 'A good share of the week leads with vegetables.' : 'Under half lead with vegetables — swap one main a day.' },
+      { hue:'purple', label:'Protein at the centre', value: protein + '<small>/' + matched.length + '</small>', pct: protein / denom * 100,
+        note: protein / denom >= .5 ? 'Most meals carry a solid protein.' : 'Add dal, eggs, paneer or chickpeas to a few more slots.' },
+      { hue:'yellow', label:'Whole grains & fibre', value: fibre + '<small>/' + matched.length + '</small>', pct: fibre / denom * 100,
+        note: fibre / denom >= .3 ? 'Fibre is showing up regularly.' : 'Trade some white rice or refined flour for oats, millet or whole wheat.' },
+      { hue:'pink',   label:'Rich or heavy meals', value: String(rich), pct: rich / 7 * 100,
+        note: rich <= 4 ? 'Comfortably within a normal week.' : 'On the heavy side — thin out two with something lighter.' },
+      { hue:'teal',   label:'Variety', value: String(variety), pct: variety / 14 * 100,
+        note: repeats ? (repeats === 1 ? 'One dish repeats' : repeats + ' dishes repeat') + ' three times or more. Rotating protects against gaps in micronutrients.'
+                      : 'Nothing repeats more than twice — a well-rotated week.' },
+      { hue:'green',  label:'Meatless meals', value: String(meatless), pct: meatless / 12 * 100,
+        note: 'Vegetarian mains in the plan. Two or three a week is an easy win for fibre and cost.' },
+      { hue:'blue',   label:'Habits kept', value: ticks + '<small>/' + habitTotal + '</small>', pct: ticks / habitTotal * 100,
+        note: 'Ticked across the grid below. Consistency here outweighs any single meal.' }
+    ];
+
+    $('#healthScores').innerHTML = cards.map(c =>
+      '<div class="score-card ' + hueClass(c.hue) + '">' +
+        '<span class="eyebrow">' + c.label + '</span>' +
+        '<div class="val">' + c.value + '</div>' +
+        '<div class="meter"><span style="width:' + Math.max(2, Math.min(100, c.pct)) + '%"></span></div>' +
+        '<div class="note">' + c.note + '</div>' +
+      '</div>').join('');
+
+    $('#habitTable').innerHTML =
+      '<thead><tr><th>Habit</th>' +
+        DAYS.map((d, i) => '<th' + (i === TODAY_IDX ? ' class="is-today"' : '') + '>' + d.slice(0, 3) + '</th>').join('') +
+        '<th>Kept</th></tr></thead>' +
+      '<tbody>' + HABITS.map(([key, label, hue]) =>
+        '<tr class="' + hueClass(hue || 'blue') + '">' +
+          '<td><span class="h-label"><i></i>' + label + '</span></td>' +
+          state.habits[key].map((on, i) =>
+            '<td><button class="dot-btn" data-act="toggleHabit" data-key="' + key + '" data-idx="' + i + '" ' +
+                'aria-pressed="' + on + '" aria-label="' + label + ' on ' + DAYS[i] + '"></button></td>').join('') +
+          '<td class="mono" style="color:var(--hue);font-weight:700">' + state.habits[key].filter(Boolean).length + '</td>' +
+        '</tr>').join('') + '</tbody>';
+  }
+
+  /* --- all ----------------------------------------------------------------*/
+  function renderAll() {
+    renderPlan(); renderGrocery(); renderPantry(); renderCook(); renderRecipes(); renderHealth(); save();
+  }
+  function renderKitchenDependents() {
+    renderPantry(); renderCook(); renderRecipes(); renderHealth(); save();
+  }
+
+
+  /* ===========================================================================
+     7. ACTIONS — every clickable thing carries data-act="<name>".
+  ============================================================================*/
+  const CLICK_ACTIONS = {
+
+    quickGrocery(el) {
+      const n = el.dataset.name;
+      toast(addGroceryItem(n, '', null, 'basics') ? n + ' added to Basics' : n + ' is already on the list');
+      renderGrocery(); save();
+    },
+
+    quickPantry(el) {
+      const n = el.dataset.name;
+      toast(addPantryItem(n, '', null) ? n + ' added to your kitchen' : n + ' is already in your kitchen');
+      renderKitchenDependents();
+    },
+
+    removeGrocery(el) {
+      state.grocery = state.grocery.filter(g => g.id !== el.dataset.id);
+      renderGrocery(); save();
+    },
+
+    removePantry(el) {
+      state.pantry = state.pantry.filter(p => p.id !== el.dataset.id);
+      renderKitchenDependents();
+    },
+
+    addOne(el) {
+      const n = el.dataset.name;
+      toast(addGroceryItem(n, '', categorise(n), 'extras') ? n + ' added to Extras' : n + ' is already on the list');
+      renderGrocery(); save();
+    },
+
+    addAll(el) {
+      const r = findRecipe(el.dataset.id);
+      if (!r) return;
+      const n = addMissingFor(r, 'extras');
+      renderGrocery(); save();
+      toast(n ? plural(n, 'item') + ' from ' + r.name + ' added to Extras'
+              : 'You already have everything for ' + r.name);
+    },
+
+    toggleFav(el) {
+      const i = state.favourites.indexOf(el.dataset.id);
+      if (i > -1) state.favourites.splice(i, 1); else state.favourites.push(el.dataset.id);
+      renderRecipes(); save();
+      toast(i > -1 ? 'Removed from favourites' : 'Saved to favourites');
+    },
+
+    toggleCard(el) {
+      const id = el.dataset.id;
+      if (openCards.has(id)) { openCards.delete(id); if (editing && editing.id === id) editing = null; }
+      else openCards.add(id);
+      renderRecipes();
+    },
+
+    openInBook(el) {
+      openCards.add(el.dataset.id);
+      renderRecipes();
+      showPanel('recipes');
+      const card = $('[data-act="toggleCard"][data-id="' + el.dataset.id + '"]');
+      if (card) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    },
+
+    planInto(el) {
+      const id = el.dataset.id, r = findRecipe(id);
+      const day = $('[data-planday="' + id + '"]').value;
+      const meal = $('[data-planmeal="' + id + '"]').value;
+      plan()[day][meal] = r.name;
+      renderPlan(); renderHealth(); save();
+      toast(r.name + ' → ' + day + ' ' + meal);
+    },
+
+    /* --- recipe editing -------------------------------------------------- */
+    startEdit(el) {
+      const r = findRecipe(el.dataset.id);
+      if (!r) return;
+      editing = {
+        id: r.id,
+        draft: {
+          name: r.name, meal: r.meal, time: r.time, serves: r.serves, veg: !!r.veg,
+          ing: r.ing.map(i => Object.assign({}, i)),
+          steps: r.steps.slice()
+        }
+      };
+      renderRecipes();
+    },
+
+    editAddIng() { syncDraft(); editing.draft.ing.push({ n:'', q:'' }); renderRecipes(); },
+
+    editRemoveIng(el) { syncDraft(); editing.draft.ing.splice(Number(el.dataset.idx), 1); renderRecipes(); },
+
+    editCancel() { editing = null; renderRecipes(); toast('Changes discarded'); },
+
+    editSave() {
+      syncDraft();
+      const d = editing.draft;
+      if (!d.name.trim()) { toast('Give the dish a name first'); return; }
+
+      saveRecipeEdit(editing.id, {
+        name: d.name.trim(),
+        meal: d.meal,
+        time: d.time.trim() || '—',
+        serves: d.serves,
+        veg: d.veg,
+        ing: d.ing.filter(i => i.n.trim()).map(i => ({ n: i.n.trim(), q: i.q.trim(), s: i.s })),
+        steps: d.steps.filter(s => s.trim())
+      });
+
+      const name = d.name.trim();
+      editing = null;
+      renderDishNames(); renderAll();
+      toast(name + ' updated');
+    },
+
+    deleteRecipe(el) {
+      const id = el.dataset.id, r = findRecipe(id);
+      if (!r || !confirm('Remove "' + r.name + '" from the recipe book?')) return;
+
+      if (r.custom) state.custom = state.custom.filter(x => x.id !== id);
+      else state.hidden.push(id);                       // built-in: hide, don't destroy
+
+      state.favourites = state.favourites.filter(f => f !== id);
+      openCards.delete(id);
+      if (editing && editing.id === id) editing = null;
+      renderDishNames(); renderAll();
+      toast(r.name + ' removed');
+    },
+
+    restoreAll() {
+      const n = state.hidden.length;
+      state.hidden = [];
+      renderDishNames(); renderAll();
+      toast(plural(n, 'recipe') + ' restored');
+    },
+
+    weekStep(el) {
+      viewWeek += Number(el.dataset.step);
+      renderPlan(); renderHealth();
+    },
+
+    weekToday() { viewWeek = 0; renderPlan(); renderHealth(); },
+
+    goWeek(el) {
+      viewWeek = Number(el.dataset.offset);
+      renderPlan(); renderHealth();
+      $('#planGrid').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    },
+
+    toggleHabit(el) {
+      const row = state.habits[el.dataset.key], i = Number(el.dataset.idx);
+      row[i] = !row[i];
+      renderHealth(); save();
+    }
+  };
+
+  /** Read the editor's inputs back into the draft before any re-render. */
+  function syncDraft() {
+    if (!editing) return;
+    const d = editing.draft;
+    const get = sel => { const el = $(sel); return el ? el.value : ''; };
+
+    d.name   = get('[data-edit="name"]');
+    d.meal   = get('[data-edit="meal"]') || d.meal;
+    d.time   = get('[data-edit="time"]');
+    d.serves = get('[data-edit="serves"]');
+    const veg = $('[data-edit="veg"]');
+    if (veg) d.veg = veg.checked;
+
+    $$('[data-ing="n"]').forEach(el => { const i = Number(el.dataset.idx); if (d.ing[i]) d.ing[i].n = el.value; });
+    $$('[data-ing="q"]').forEach(el => { const i = Number(el.dataset.idx); if (d.ing[i]) d.ing[i].q = el.value; });
+
+    const steps = $('[data-edit="steps"]');
+    if (steps) d.steps = steps.value.split('\n').map(s => s.trim()).filter(Boolean);
+  }
+
+  /* Controls that fire `change` rather than `click`. */
+  const CHANGE_ACTIONS = {
+    tickGrocery(el) {
+      const item = state.grocery.find(g => g.id === el.dataset.id);
+      if (!item) return;
+
+      // In Extras, ticking means "done with it" — the item comes off the list.
+      if (item.list === 'extras' && el.checked) {
+        state.grocery = state.grocery.filter(g => g.id !== item.id);
+        toast(item.name + ' ticked off and removed');
+      } else {
+        item.done = el.checked;
+      }
+      renderGrocery(); save();
+    },
+
+    editGrocery(el) {
+      const item = state.grocery.find(g => g.id === el.dataset.id);
+      if (!item) return;
+      const value = el.value.trim();
+      if (el.dataset.field === 'name') {
+        if (!value) { renderGrocery(); return; }        // refuse to blank a name
+        item.name = value;
+        item.cat = categorise(value);
+      } else {
+        item.qty = value;
+      }
+      renderGrocery(); save();
+    },
+
+    editPantry(el) {
+      const item = state.pantry.find(p => p.id === el.dataset.id);
+      if (!item) return;
+      const value = el.value.trim();
+      if (el.dataset.field === 'name') {
+        if (!value) { renderPantry(); return; }
+        item.name = value;
+        item.cat = categorise(value);
+      } else {
+        item.qty = value;
+      }
+      renderKitchenDependents();
+    }
+  };
+
+
+  /* ===========================================================================
+     8. KITCHEN RADIO
+  ============================================================================*/
+  /** Bind only if the element is there. Keeps one missing control — a file
+      input a sandboxed viewer stripped, say — from taking the app down. */
+  function on(sel, event, handler) {
+    const el = $(sel);
+    if (el) el.addEventListener(event, handler);
+    return el;
+  }
+
+  function wireRadio() {
+    const panel = $('#radioPanel');
+    if (!panel) return;
+
+    $('#moodList').innerHTML = MUSIC.MOODS.map(m =>
+      '<button class="mood ' + hueClass(m.hue) + '" data-mood="' + m.id + '" aria-pressed="false">' +
+        '<span class="mood-dot"></span><span><b>' + m.name + '</b><span>' + m.note + '</span></span>' +
+      '</button>').join('');
+
+    on('#radioPlay', 'click', () => MUSIC.toggle());
+    on('#radioMore', 'click', () => {
+      const open = panel.classList.toggle('open');
+      $('#radioMore').setAttribute('aria-expanded', String(open));
+    });
+    on('#radioClose', 'click', () => {
+      panel.classList.remove('open');
+      $('#radioMore').setAttribute('aria-expanded', 'false');
+    });
+
+    panel.addEventListener('click', e => {
+      const mood = e.target.closest('[data-mood]');
+      if (mood) { MUSIC.setMood(mood.dataset.mood); MUSIC.play(); return; }
+      const track = e.target.closest('[data-track]');
+      if (track) MUSIC.playTrack(Number(track.dataset.track));
+    });
+
+    on('#radioVol', 'input', e => MUSIC.setVolume(Number(e.target.value) / 100));
+
+    on('#radioFiles', 'change', e => {
+      const n = MUSIC.loadFiles(e.target.files);
+      if (!n) { toast('No audio files in that selection'); return; }
+      MUSIC.playTrack(0);
+      toast(plural(n, 'track') + ' loaded');
+    });
+
+    MUSIC.onChange(s => {
+      $('#radioIcon').innerHTML = s.playing
+        ? '<path d="M8 5h3v14H8zM13 5h3v14h-3z"/>'
+        : '<path d="M8 5v14l11-7Z"/>';
+      $('#radioPlay').setAttribute('aria-label', s.playing ? 'Pause music' : 'Play music');
+      $('#radioLabel').textContent = s.playing ? (s.trackName || 'Playing') : 'Kitchen radio';
+      $('#radio').classList.toggle('is-playing', s.playing);
+      const vol = $('#radioVol'); if (vol) vol.value = Math.round(s.volume * 100);
+
+      $$('[data-mood]').forEach(b =>
+        b.setAttribute('aria-pressed', String(s.source === 'built-in' && b.dataset.mood === s.mood)));
+
+      const list = $('#trackList');
+      if (list) list.innerHTML = s.playlist.length
+        ? s.playlist.map((name, i) =>
+            '<button class="track" data-track="' + i + '" aria-current="' + (s.source === 'files' && i === s.trackIndex) + '">' +
+              '<span>♪</span><span>' + esc(name) + '</span></button>').join('')
+        : '';
+    });
+  }
+
+
+  /* ===========================================================================
+     9. WIRING & INIT
+  ============================================================================*/
+  function showPanel(name) {
+    $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.panel === name)));
+    $$('.panel').forEach(p => { p.hidden = p.id !== 'panel-' + name; });
+  }
+
+  function wireDelegation() {
+    document.addEventListener('click', e => {
+      const el = e.target.closest('[data-act]');
+      const fn = el && CLICK_ACTIONS[el.dataset.act];
+      if (fn) { e.preventDefault(); fn(el, e); }
+    });
+
+    document.addEventListener('change', e => {
+      const el = e.target.closest('[data-act]');
+      const fn = el && CHANGE_ACTIONS[el.dataset.act];
+      if (fn) fn(el, e);
+    });
+
+    // Inline list inputs: commit on Enter without waiting for a blur.
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target.matches('.inline-name, .inline-qty')) { e.preventDefault(); e.target.blur(); return; }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const head = e.target.closest('.rcard-head');
+      if (!head) return;
+      e.preventDefault();
+      head.click();
+    });
+  }
+
+  function wireTabs() {
+    const tabs = $$('.tab');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => showPanel(tab.dataset.panel));
+      tab.addEventListener('keydown', e => {
+        const fwd = e.key === 'ArrowRight' || e.key === 'ArrowDown';
+        const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+        if (!fwd && !back) return;
+        e.preventDefault();
+        const next = tabs[(tabs.indexOf(tab) + (fwd ? 1 : -1) + tabs.length) % tabs.length];
+        next.focus();
+        showPanel(next.dataset.panel);
+      });
+    });
+  }
+
+  function wirePlanTab() {
+    const grid = $('#planGrid');
+
+    grid.addEventListener('input', e => {
+      const el = e.target;
+      if (!el.dataset.day) return;
+      plan()[el.dataset.day][el.dataset.meal] = el.value;
+      el.parentElement.classList.toggle('filled', !!el.value.trim());
+      save();
+    });
+    grid.addEventListener('change', () => { renderPlan(); renderHealth(); save(); });
+
+    $('#clearWeek').addEventListener('click', () => {
+      if (!confirm('Clear every meal slot for this week?')) return;
+      state.weeks[weekKey(viewWeek)] = blankPlan();
+      renderAll();
+      toast('The week is clear');
+    });
+
+    $('#planToGrocery').addEventListener('click', () => {
+      let added = 0, unknown = 0;
+      plannedMeals().forEach(p => { p.recipe ? added += addMissingFor(p.recipe, 'extras') : unknown++; });
+      renderAll();
+      showPanel('grocery');
+      toast(added
+        ? plural(added, 'item') + ' added to Extras' + (unknown ? ' · ' + unknown + ' dish' + (unknown > 1 ? 'es' : '') + ' not in the book' : '')
+        : 'Nothing to add — your kitchen already covers the plan');
+    });
+
+    $('#fillSuggested').addEventListener('click', () => {
+      if (!state.pantry.length) { showPanel('pantry'); toast('Add a few things to your kitchen first'); return; }
+
+      const candidates = {};
+      MEALS.forEach(meal => {
+        candidates[meal] = allRecipes().filter(r => r.meal === meal)
+          .map(r => Object.assign({}, r, analyse(r)))
+          .sort((a, b) => b.pct - a.pct)
+          .filter(r => r.pct >= .5);
+      });
+
+      const used = new Set(plannedMeals().map(p => norm(p.text)));
+      let filled = 0;
+
+      DAYS.forEach(day => MEALS.forEach(meal => {
+        if ((plan()[day][meal] || '').trim()) return;
+        const pick = candidates[meal].find(r => !used.has(norm(r.name)));
+        if (!pick) return;
+        plan()[day][meal] = pick.name;
+        used.add(norm(pick.name));
+        filled++;
+      }));
+
+      renderAll();
+      toast(filled ? plural(filled, 'empty slot') + ' filled from your kitchen'
+                   : 'No new dishes close enough to suggest yet');
+    });
+  }
+
+  function wireListTabs() {
+    $('#groceryForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = $('#gName').value.trim();
+      if (!name) return;
+      const list = $('#gList').value;
+      const label = GROCERY_LISTS.find(l => l.key === list).label;
+      toast(addGroceryItem(name, $('#gQty').value, $('#gCat').value || null, list)
+        ? name + ' added to ' + label : name + ' is already on the list');
+      $('#gName').value = ''; $('#gQty').value = ''; $('#gName').focus();
+      renderGrocery(); save();
+    });
+
+    $('#pantryForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = $('#pName').value.trim();
+      if (!name) return;
+      toast(addPantryItem(name, $('#pQty').value, $('#pCat').value || null)
+        ? name + ' added to your kitchen' : name + ' is already in your kitchen');
+      $('#pName').value = ''; $('#pQty').value = ''; $('#pName').focus();
+      renderKitchenDependents();
+    });
+
+    $('#untickAll').addEventListener('click', () => {
+      const n = state.grocery.filter(g => g.done).length;
+      if (!n) { toast('Nothing is ticked'); return; }
+      state.grocery.forEach(g => { g.done = false; });
+      renderGrocery(); save();
+      toast('Basics reset for next week');
+    });
+
+    $('#assumeStaples').addEventListener('change', e => {
+      state.assumeStaples = e.target.checked;
+      renderCook(); renderRecipes(); save();
+    });
+  }
+
+  function wireFilters() {
+    $$('[data-cookfilter]').forEach(btn => btn.addEventListener('click', () => {
+      cookFilter = btn.dataset.cookfilter;
+      $$('[data-cookfilter]').forEach(o => o.setAttribute('aria-pressed', String(o === btn)));
+      renderCook();
+    }));
+
+    $('#readyOnly').addEventListener('click', () => {
+      readyOnly = !readyOnly;
+      $('#readyOnly').setAttribute('aria-pressed', String(readyOnly));
+      renderCook();
+    });
+
+    $$('[data-rfilter]').forEach(btn => btn.addEventListener('click', () => {
+      recipeFilter = btn.dataset.rfilter;
+      $$('[data-rfilter]').forEach(o => o.setAttribute('aria-pressed', String(o === btn)));
+      renderRecipes();
+    }));
+
+    $('#rSearch').addEventListener('input', e => { recipeQuery = e.target.value; renderRecipes(); });
+  }
+
+  function wireCustomRecipes() {
+    $('#customForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = $('#cName').value.trim();
+      const ing = $('#cIng').value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!name || !ing.length) return;
+
+      const steps = $('#cSteps').value.split('\n').map(s => s.trim()).filter(Boolean);
+      state.custom.push({
+        id: uid(), name, meal: $('#cMeal').value, veg: $('#cVeg').checked,
+        time: '—', serves: 2, custom: true, tags: [],
+        ing: ing.map(n => ({ n, q: '' })),
+        steps: steps.length ? steps : ['Cook to taste.']
+      });
+
+      e.target.reset();
+      $('#cVeg').checked = true;
+      renderDishNames(); renderAll();
+      toast(name + ' saved to your recipe book');
+    });
+  }
+
+  function wireMasthead() {
+    $('#printBtn').addEventListener('click', () => window.print());
+    $('#resetBtn').addEventListener('click', () => {
+      if (!confirm('This clears the plan, both lists, your favourites, your own recipes, your edits and the habit grid. Continue?')) return;
+      state = blankState();
+      openCards.clear();
+      editing = null;
+      renderDishNames(); renderAll();
+      toast('Everything reset');
+    });
+  }
+
+  function init() {
+    load();
+    renderChrome();
+    renderDishNames();
+    wireDelegation();
+    wireTabs();
+    wirePlanTab();
+    wireListTabs();
+    wireFilters();
+    wireCustomRecipes();
+    wireMasthead();
+    wireRadio();
+    renderAll();
+    showPanel('plan');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
